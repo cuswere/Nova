@@ -1,5 +1,156 @@
 [
   {
+    "slug": "clear-the-way",
+    "title": "Clear The Way",
+    "link": "https://blog.praxiscenterforaesthetics.com/clear-the-way/",
+    "date": "2026-10-28T17:26:45.000Z",
+    "author": "Brainard Carey",
+    "opportunities": [
+      {
+        "title": "The Hopper Prize",
+        "deadline": "November 10"
+      },
+      {
+        "title": "SU-CASA",
+        "deadline": "November 12"
+      },
+      {
+        "title": "LMCC’s 2027 Manhattan Arts Grants",
+        "deadline": "November 12"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "p",
+        "spans": [
+          {
+            "text": "The thing about a sustained art career is that it simultaneously comes in phases and on a continuum. While your work may be informed by what’s going on right now, it also brings to the table all the experiences you have had leading up to this moment. And although many artists work in series, it is not uncommon to return to the same themes over and over across the arc of a career. So how do you make room for something new when your creative life – and your personal life, for that matter – may feel quite full already? One strategy is to seek out new opportunities that can offer new horizons, a change of scene, or simply a new way of looking at the same things."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://hopperprize.org/",
+            "text": "The Hopper Prize"
+          },
+          {
+            "text": " awards unrestricted $1,000 and $4,500 grants to artists worldwide through biannual open calls, supporting artistic excellence, career development, visibility, and inclusivity across all media. "
+          },
+          {
+            "href": "https://hopperprize.org/",
+            "text": "Learn more at the website"
+          },
+          {
+            "text": ". Deadline is "
+          },
+          {
+            "bold": true,
+            "text": "November 10"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://lmcc.net/resources/artist-residencies/su-casa/",
+            "text": "SU-CASA"
+          },
+          {
+            "text": " supports artist residencies at NYC senior centers, promoting older adults’ well-being through collaborative, arts-based activities that culminate in public showcases celebrating participants’ creativity and progress. For more information and to apply, "
+          },
+          {
+            "href": "https://lmcc.net/resources/artist-residencies/su-casa/",
+            "text": "visit the website"
+          },
+          {
+            "text": ". Upcoming deadline is "
+          },
+          {
+            "bold": true,
+            "text": "November 12"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://lmcc.net/apply/",
+            "text": "LMCC’s 2027 Manhattan Arts Grants"
+          },
+          {
+            "text": " are open to Manhattan-based artists, collectives, and nonprofits across all disciplines and backgrounds seeking project funding. Learn about all opportunities "
+          },
+          {
+            "href": "https://lmcc.net/apply/",
+            "text": "at the website"
+          },
+          {
+            "text": ". Deadline for applications is "
+          },
+          {
+            "bold": true,
+            "text": "November 12"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://praxiscenterforaestheticstudies.com/l/products?sortKey=name&sortDirection=asc&page=1",
+            "text": "Praxis Center"
+          },
+          {
+            "text": " follows along with the natural arc of an artistic career. We are here every step of the way helping you preserve what’s working and clear what isn’t to make space for something new. Give Praxis a try today and find out if it could be the new angle you’ve been searching for."
+          }
+        ]
+      },
+      {
+        "type": "h3",
+        "spans": [
+          {
+            "italic": true,
+            "text": "Brainard Carey is an author, artist and educator. He is the director of Praxis Center for Aesthetics and is currently faculty at the School of Visual Arts in NYC. He has written seven books for artists, including "
+          },
+          {
+            "italic": true,
+            "href": "https://www.amazon.com/dp/162153765X/ref=redir_mobile_desktop?_encoding=UTF8&fbclid=IwAR0m2cFPe9xHLHPOV6ZWn4LLIYT6KcNYm6pGmWSxRBQedXbFxe-n82LTyfo&ref_=dp_ob_neva_mobile",
+            "text": "Making it in the Art World"
+          },
+          {
+            "italic": true,
+            "text": ". His seventh book, "
+          },
+          {
+            "italic": true,
+            "href": "https://www.amazon.com/Problem-Art-World-Z-Navigation/dp/1621537951",
+            "text": "The Problems in the Art World: An Artist’s A-Z Action Guide"
+          },
+          {
+            "italic": true,
+            "text": ", is available now."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "time-isnt-on-our-side",
     "title": "Time Isn’t On Our Side",
     "link": "https://blog.praxiscenterforaesthetics.com/time-isnt-on-our-side/",

@@ -1,4 +1,4 @@
-import { element, formatDate, loadFeatured, renderBlocks } from './featured.js?v=1b496b17';
+import { element, formatDate, loadFeatured, renderBlocks } from './featured.js?v=f258c71c';
 import { initSharedPage } from './shared.js?v=17b861e8';
 
 function notFound(message) {
