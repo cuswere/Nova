@@ -1,5 +1,152 @@
 [
   {
+    "slug": "do-you-believe-2",
+    "title": "Do You Believe?",
+    "link": "https://blog.praxiscenterforaesthetics.com/do-you-believe-2/",
+    "date": "2026-11-05T13:25:15.000Z",
+    "author": "Brainard Carey",
+    "opportunities": [
+      {
+        "title": "Sixi International Artist-in-Residence Project",
+        "deadline": "November 15"
+      },
+      {
+        "title": "Sitar Arts Center",
+        "deadline": "November 15"
+      },
+      {
+        "title": "Nebraska’s Individual Artist Fellowships",
+        "deadline": "November 16"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "p",
+        "spans": [
+          {
+            "text": "Belief, while powerful, can be a very tricky thing. It is sometimes difficult to hold onto belief when everything around you is pointing in the opposite direction. For artists, this can be a discouraging feeling, wanting to believe in the possibility of a career but coming up against obstacle after obstacle. But it’s that belief that will carry you through. It will remind you in the darkest moments that all things really are possible. Here are some upcoming deadlines to keep the spark of belief alive in you."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://resartis.org/open-call/sixi-air-open-call-2027-spring-autumn/",
+            "text": "Sixi International Artist-in-Residence Project"
+          },
+          {
+            "text": " invites four artists for three-month residencies in Nanjing, China, in spring and fall 2027, supporting interdisciplinary exploration, cultural exchange, and research through two thematic open calls. "
+          },
+          {
+            "href": "https://resartis.org/open-call/sixi-air-open-call-2027-spring-autumn/",
+            "text": "Learn more at the website"
+          },
+          {
+            "text": ". Deadline is "
+          },
+          {
+            "bold": true,
+            "text": "November 15"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://www.sitarartscenter.org/gallery/juried-exhibition/",
+            "text": "Sitar Arts Center"
+          },
+          {
+            "text": " invites artists of all career stages to submit work exploring future possibilities, hopes, and challenges for its 17th Annual Patricia Sitar Juried Exhibition, “Tomorrow, Imagined.” For more information and to submit your work, "
+          },
+          {
+            "href": "https://www.sitarartscenter.org/gallery/juried-exhibition/",
+            "text": "visit the website"
+          },
+          {
+            "text": ". Deadline is "
+          },
+          {
+            "bold": true,
+            "text": "November 15"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://www.artscouncil.nebraska.gov/apply/individual-artist-fellowship/",
+            "text": "Nebraska’s Individual Artist Fellowships"
+          },
+          {
+            "text": " support artists across rotating literature, film, performing arts, and visual arts categories, funding professional development, creative projects, presentations, training, and research. "
+          },
+          {
+            "href": "https://www.artscouncil.nebraska.gov/apply/individual-artist-fellowship/",
+            "text": "Check the website for details"
+          },
+          {
+            "text": ". Deadline is "
+          },
+          {
+            "bold": true,
+            "text": "November 16"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "text": "Praxis Center is dedicated to helping artists believe in the possibility of a career and to finding the tools and resources they need to make that belief a reality. We know it’s possible because we’ve seen it again and again. Is belief all you need? Well, no – but it’s sure a good start."
+          }
+        ]
+      },
+      {
+        "type": "h3",
+        "spans": [
+          {
+            "italic": true,
+            "text": "Brainard Carey is an author, artist and educator. He is the director of Praxis Center for Aesthetics and is currently faculty at the School of Visual Arts in NYC. He has written seven books for artists, including "
+          },
+          {
+            "italic": true,
+            "href": "https://www.amazon.com/dp/162153765X/ref=redir_mobile_desktop?_encoding=UTF8&fbclid=IwAR0m2cFPe9xHLHPOV6ZWn4LLIYT6KcNYm6pGmWSxRBQedXbFxe-n82LTyfo&ref_=dp_ob_neva_mobile",
+            "text": "Making it in the Art World"
+          },
+          {
+            "italic": true,
+            "text": ". His seventh book, "
+          },
+          {
+            "italic": true,
+            "href": "https://www.amazon.com/Problem-Art-World-Z-Navigation/dp/1621537951",
+            "text": "The Problems in the Art World: An Artist’s A-Z Action Guide"
+          },
+          {
+            "italic": true,
+            "text": ", is available now."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "clear-the-way",
     "title": "Clear The Way",
     "link": "https://blog.praxiscenterforaesthetics.com/clear-the-way/",
