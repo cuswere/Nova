@@ -1,5 +1,151 @@
 [
   {
+    "slug": "well-thats-not-great",
+    "title": "Well That’s Not Great",
+    "link": "https://blog.praxiscenterforaesthetics.com/well-thats-not-great/",
+    "date": "2026-12-03T12:54:37.000Z",
+    "author": "Brainard Carey",
+    "opportunities": [
+      {
+        "title": "La Wayaka Current",
+        "deadline": "December 31"
+      },
+      {
+        "title": "The National Museum of Modern and Contemporary Art Korea Residency",
+        "deadline": "December 31"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "p",
+        "spans": [
+          {
+            "text": "Inconvenience is part of it. The world is not set up to serve any one of us, and throughout the course of a day, a week, a month, a year – a lifetime – we will come up against plenty of obstacles, both large and small. What’s important is to not let them throw you off course. Sure, you may slow down for a bit as you navigate your way around, but ultimately inconvenience tends to be temporary, and often there are fixes. Don’t let the slings and arrows stand in your path – keep moving forward with your eye on the goal. Here are a few upcoming deadlines to keep you motivated."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://www.lawayakacurrent.com/",
+            "text": "La Wayaka Current"
+          },
+          {
+            "text": " is an award-winning, artist-led organization fostering ecological and interdisciplinary practice through site-responsive residencies, research, and public programs, connecting artists worldwide with local knowledge, ecosystems, and alternative perspectives. "
+          },
+          {
+            "href": "https://www.lawayakacurrent.com/",
+            "text": "Learn more at the website"
+          },
+          {
+            "text": ". Upcoming deadline is "
+          },
+          {
+            "bold": true,
+            "text": "December 31"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://mmca.go.kr/artStudio/artStudioMain.do",
+            "text": "The National Museum of Modern and Contemporary Art Korea Residency"
+          },
+          {
+            "text": " supports domestic and international artists and researchers through creative development, experimental exchange, and global network-building. "
+          },
+          {
+            "href": "https://www.narsfoundation.org/residencies/apply",
+            "text": "For more details and to apply,"
+          },
+          {
+            "text": " "
+          },
+          {
+            "href": "https://mmca.go.kr/artStudio/artStudioMain.do",
+            "text": "visit the website"
+          },
+          {
+            "text": ". Deadline is "
+          },
+          {
+            "bold": true,
+            "text": "December 31"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "listing": true
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://www.narsfoundation.org/residencies/apply",
+            "text": "The NARS International Artist Residency"
+          },
+          {
+            "text": " supports early- to mid-career artists through three- and six-month residencies, while its Curatorial Fellowship offers emerging curators exhibition and public programming experience through artist collaboration. "
+          },
+          {
+            "href": "https://www.narsfoundation.org/residencies/apply",
+            "text": "Check out the website to learn more"
+          },
+          {
+            "text": ". Deadlines vary."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "spans": [
+          {
+            "href": "https://praxiscenterforaestheticstudies.com/l/products?sortKey=name&sortDirection=asc",
+            "text": "Praxis Center"
+          },
+          {
+            "text": " is your one stop shop for art world navigation. We understand that the challenges can feel vast, which is why we gather experts from around the field, resources to keep you moving, and peer to peer support to help you realize you are not alone in this journey toward a career in art. Give Praxis a try today and see how far it can take you."
+          }
+        ]
+      },
+      {
+        "type": "h3",
+        "spans": [
+          {
+            "italic": true,
+            "text": "Brainard Carey is an author, artist and educator. He is the director of Praxis Center for Aesthetics and is currently faculty at the School of Visual Arts in NYC. He has written seven books for artists, including "
+          },
+          {
+            "italic": true,
+            "href": "https://www.amazon.com/dp/162153765X/ref=redir_mobile_desktop?_encoding=UTF8&fbclid=IwAR0m2cFPe9xHLHPOV6ZWn4LLIYT6KcNYm6pGmWSxRBQedXbFxe-n82LTyfo&ref_=dp_ob_neva_mobile",
+            "text": "Making it in the Art World"
+          },
+          {
+            "italic": true,
+            "text": ". His seventh book, "
+          },
+          {
+            "italic": true,
+            "href": "https://www.amazon.com/Problem-Art-World-Z-Navigation/dp/1621537951",
+            "text": "The Problems in the Art World: An Artist’s A-Z Action Guide"
+          },
+          {
+            "italic": true,
+            "text": ", is available now."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "are-you-grateful-enough",
     "title": "Are You Grateful Enough?",
     "link": "https://blog.praxiscenterforaesthetics.com/are-you-grateful-enough/",
@@ -1584,160 +1730,6 @@
       },
       {
         "type": "h3",
-        "spans": [
-          {
-            "italic": true,
-            "text": "Brainard Carey is an author, artist and educator. He is the director of Praxis Center for Aesthetics and is currently faculty at the School of Visual Arts in NYC. He has written seven books for artists, including "
-          },
-          {
-            "italic": true,
-            "href": "https://www.amazon.com/dp/162153765X/ref=redir_mobile_desktop?_encoding=UTF8&fbclid=IwAR0m2cFPe9xHLHPOV6ZWn4LLIYT6KcNYm6pGmWSxRBQedXbFxe-n82LTyfo&ref_=dp_ob_neva_mobile",
-            "text": "Making it in the Art World"
-          },
-          {
-            "italic": true,
-            "text": ". His seventh book, "
-          },
-          {
-            "italic": true,
-            "href": "https://www.amazon.com/Problem-Art-World-Z-Navigation/dp/1621537951",
-            "text": "The Problems in the Art World: An Artist’s A-Z Action Guide"
-          },
-          {
-            "italic": true,
-            "text": ", is available now."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "there-for-the-taking",
-    "title": "There For The Taking",
-    "link": "https://blog.praxiscenterforaesthetics.com/there-for-the-taking/",
-    "date": "2026-08-20T13:20:12.000Z",
-    "author": "Brainard Carey",
-    "opportunities": [
-      {
-        "title": "Artists Association of Nantucket AIR program",
-        "deadline": "August 31"
-      },
-      {
-        "title": "SYNO Foundation",
-        "deadline": "August 31"
-      },
-      {
-        "title": "Künstlerdorf Schöppingen Foundation",
-        "deadline": "August 31"
-      }
-    ],
-    "blocks": [
-      {
-        "type": "p",
-        "spans": [
-          {
-            "text": "The art world is for you. It is for everyone, viewer and artist alike. While it may feel difficult to break in, the art world in fact needs artists just as much as artists need the art world. Without creators, there simply is no art. The challenge is finding those ways to sustain and grow your practice so you can continue to make inroads toward the career you desire. Here are some upcoming opportunities to keep you on the right track."
-          }
-        ]
-      },
-      {
-        "type": "p",
-        "spans": [
-          {
-            "href": "https://www.nantucketarts.org/artists-in-residence",
-            "text": "Artists Association of Nantucket AIR program"
-          },
-          {
-            "text": " offers funded and non-funded residencies providing studio space, housing, and community engagement for visual artists to advance their practice on Nantucket island. "
-          },
-          {
-            "href": "https://www.nantucketarts.org/artists-in-residence",
-            "text": "Learn more at the website"
-          },
-          {
-            "text": ". Deadline is "
-          },
-          {
-            "bold": true,
-            "text": "August 31"
-          },
-          {
-            "text": "."
-          }
-        ],
-        "listing": true
-      },
-      {
-        "type": "p",
-        "spans": [
-          {
-            "href": "https://syno.art/",
-            "text": "SYNO Foundation"
-          },
-          {
-            "text": " offers Cypriot and diaspora artists a chance to win €3,500 awards, gain dedicated profiles, and feature in editorial coverage with international curators. "
-          },
-          {
-            "href": "https://syno.art/",
-            "text": "For more information, visit the website"
-          },
-          {
-            "text": ". Application deadline is "
-          },
-          {
-            "bold": true,
-            "text": "August 31"
-          },
-          {
-            "text": "."
-          }
-        ],
-        "listing": true
-      },
-      {
-        "type": "p",
-        "spans": [
-          {
-            "href": "https://stiftung-kuenstlerdorf.de/de/home",
-            "text": "Künstlerdorf Schöppingen Foundation"
-          },
-          {
-            "text": " offers 2026 digital residencies (May 15–Nov 30) for four artists exploring digital accessibility, power dynamics, and intersectional, postcolonial critique. "
-          },
-          {
-            "href": "https://stiftung-kuenstlerdorf.de/de/home",
-            "text": "For details and to apply, check the website"
-          },
-          {
-            "text": ". Deadline is "
-          },
-          {
-            "bold": true,
-            "text": "August 31"
-          },
-          {
-            "text": "."
-          }
-        ],
-        "listing": true
-      },
-      {
-        "type": "p",
-        "spans": [
-          {
-            "text": "Praxis Center understands how impenetrable the art world can feel. That’s why we’re here. We gather experts and resources from around the field and put them at your fingertips. There "
-          },
-          {
-            "italic": true,
-            "text": "is"
-          },
-          {
-            "text": " a way to build a career in art, we have witnessed it again and again, and we are here to guide and support you every step of the way."
-          }
-        ]
-      },
-      {
-        "type": "p",
         "spans": [
           {
             "italic": true,
