@@ -1178,7 +1178,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 @media (hover: hover) {
     .article a:hover { color: var(--ink); }
     .article .article-listing a:hover { color: var(--ink); }
-    .article .article-listing a:first-of-type:hover { background: var(--ink); color: var(--white); }
+    .article .article-listing a:first-of-type:hover { color: var(--white); outline: var(--stroke) solid var(--green); outline-offset: 4px; }
 }
 .article a.is-touched { text-decoration-thickness: var(--stroke); }
 .article a.is-pressing, .article a.is-navigating { color: var(--blue-bright); outline-color: var(--blue-bright); }
