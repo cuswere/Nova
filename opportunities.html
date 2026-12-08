@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Painted before styles.css arrives, so a slow stylesheet never shows a white frame. -->
     <style>html { background: #e5e4e1; }</style>
+    <!-- Redirect stray github.io hits to praxisartcenter.com/nova/ without doubling /Nova. -->
+    <script>if(/\.github\.io$/i.test(location.hostname))location.replace('https://www.praxisartcenter.com/nova'+(location.pathname.replace(/^\/nova(?=\/|$)/i,'')||'/')+location.search+location.hash);</script>
     <!-- Snap --stroke to whole device pixels so borders, outlines, box-shadows,
          and underlines paint at one thickness across fractional scaling and zoom. -->
     <script>(function(){var r=document.documentElement;function s(){var d=window.devicePixelRatio||1,p=Math.max(2,Math.round(2*d)),w=Math.abs(p-2*d)<.01?2:Math.ceil((p+.001)/d*64)/64;r.style.setProperty('--stroke',w+'px');var m=window.matchMedia&&matchMedia('(resolution: '+d+'dppx)');if(m&&m.addEventListener)m.addEventListener('change',s,{once:true});}s();})();</script>
@@ -19,13 +21,13 @@
          requested twice. The query string has to stay identical to the one in
          loadOpportunities for the same reason — a preload matches on the full URL. -->
     <link rel="preload" href="data/opportunities.json?v=3ab0fb11" as="fetch" type="application/json" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=c730cbd9">
+    <link rel="stylesheet" href="styles.css?v=96cf8386">
 </head>
 <body>
     <div class="content-wrapper screen-refresh">
 
         <header class="field page-header">
-            <h1 class="page-title"><span class="title">Opportunities</span></h1>
+            <h1 class="page-title"><span class="page-brand"><a class="brand-praxis" href="https://www.praxisartcenter.com/">PRAXIS</a> NOVA /</span><span class="title">Opportunities</span></h1>
             <nav class="title-options" aria-label="Page navigation">
                 <a href="index.html" class="title-option">Home</a>
             </nav>

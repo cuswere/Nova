@@ -338,7 +338,12 @@ button { cursor: pointer; }
 /* Sits above the clouds: the pseudo-element is positioned and later in source,
    so the title needs its own layer to stay clear of them on narrow headers. */
 .page-title { position: relative; z-index: 1; display: flex; align-items: center; min-width: 0; margin: 0; font: inherit; }
-.page-title::before { content: "PRAXIS NOVA /"; align-self: stretch; display: flex; align-items: center; padding: 0 3px; margin-right: 6px; font-size: 14px; font-weight: 600; letter-spacing: .05em; }
+.page-brand { padding: 0 3px; margin-right: 6px; font-size: 14px; font-weight: 600; letter-spacing: .05em; white-space: nowrap; }
+.brand-praxis { color: inherit; text-decoration: none; }
+@media (hover: hover) {
+    .brand-praxis:hover { text-decoration-line: underline; text-decoration-thickness: var(--stroke); text-underline-offset: 2px; }
+}
+.brand-praxis:focus-visible { outline: 1px dotted currentColor; outline-offset: 2px; }
 .title { color: inherit; font-size: 14px; font-weight: 600; letter-spacing: .05em; }
 .title-options { display: flex; gap: 6px; margin-left: auto; }
 .title-option {
@@ -1253,7 +1258,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 }
 
 @media (max-width: 430px) {
-    .page-title::before { padding: 0 5px; }
+    .page-brand { padding: 0 5px; }
     .filter-selectors { grid-template-columns: 1fr; }
     .feedback-form { padding: 13px; }
 }
