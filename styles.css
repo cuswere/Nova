@@ -729,7 +729,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    --connector-x is nudged by drawTitleBackground when the default column would
    graze the end of a wrapped line; see connectorOffset there. */
 .opportunity-title { position: relative; }
-.opportunity-title::after {content: "";position: absolute;left: var(--connector-x, 75px);top: 4px;bottom: -16px;width: 1px;background: var(--blue-bright);}
+.opportunity-title::after {content: "";position: absolute;left: var(--connector-x, 75px);top: 4px;bottom: -16px;width: 0;border-left: 1px solid var(--blue-bright);}
 /* z-index raises the title above the deadline connector line (see
    .opportunity-title::after), which would otherwise paint over it by DOM order. The
    isolation here already makes the link an atomic stacking context — it exists
