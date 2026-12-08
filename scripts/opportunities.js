@@ -306,7 +306,7 @@ function renderFilters() {
             updateView({ categories: true });
         }
     ));
-    if (state.filters.hideFees) chips.push(filterChip('Fee', 'exclude-filter', () => {
+    if (state.filters.hideFees) chips.push(filterChip('No Fees', 'exclude-filter', () => {
         state.filters.hideFees = false;
         document.querySelector('#hide-fees-toggle').checked = false;
         updateView();

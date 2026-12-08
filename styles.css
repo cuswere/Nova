@@ -634,7 +634,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    rather than blurring itself across two. */
 .search-clear { position: relative; font-size: 0; box-shadow: none; }
 .search-clear:active { background: var(--field); }
-.search-clear::before { top: 8px; left: 8px; width:2px !important; height:2px !important; }
+.search-clear::before { top: 8px; left: 8px; }
 /* An absolutely positioned glyph is measured from the padding box, so the press
    padding cannot move it; the same 1px shift is restated here instead. */
 .search-clear.is-pressing::before {  }
@@ -915,16 +915,16 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 .applied-filters { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 4px; min-height: 38px; overflow: visible; border: 1px solid var(--ink); padding: 6px; background: var(--field); }
 .filter-item { font-size: 14px; color: var(--muted); }
 .active-filter { display: flex; gap: 5px; align-items: center; padding: 2px 4px; color: #fff; background: var(--blue-bright); }
-.exclude-filter { background: var(--red); }
+.exclude-filter { color: var(--blue-bright); background: var(--amber); font-weight: bold; }
 .rolling-filter {background: transparent;outline: 1px solid var(--blue-bright);outline-offset: -1px;color: var(--blue-bright);font-weight: bold;/* box-shadow: 2px 2px 0 var(--blue-bright); */}
 /* Typed text rather than a facet, so it doesn't take the blue every chip picked
    from a menu wears. The × inherits this colour. */
 .search-filter { background: var(--green); }
 .remove-filter-btn { position: relative; flex: 0 0 15px; width: 15px; height: 15px; padding: 0; border: 0; color: inherit; background: transparent; font-size: 0; }
-/* One 7x7 plotted × for both the chips and the search field's dismiss button; a
-   font glyph at this size lands differently per platform. Each caller supplies
-   its own offset, since the boxes are different sizes. */
-.remove-filter-btn::before, .search-clear::before { content: ""; position: absolute; width: 1px; height: 1px; background: currentColor; box-shadow: 6px 0 currentColor, 1px 1px currentColor, 5px 1px currentColor, 2px 2px currentColor, 4px 2px currentColor, 3px 3px currentColor, 2px 4px currentColor, 4px 4px currentColor, 1px 5px currentColor, 5px 5px currentColor, 0 6px currentColor, 6px 6px currentColor; }
+/* One 8x8 (2px-stroke) plotted × for both the chips and the search field's
+   dismiss button; a font glyph at this size lands differently per platform.
+   Each caller supplies its own offset, since the boxes are different sizes. */
+.remove-filter-btn::before, .search-clear::before { content: ""; position: absolute; width: 2px; height: 2px; background: currentColor; box-shadow: 6px 0 currentColor, 1px 1px currentColor, 5px 1px currentColor, 2px 2px currentColor, 4px 2px currentColor, 3px 3px currentColor, 2px 4px currentColor, 4px 4px currentColor, 1px 5px currentColor, 5px 5px currentColor, 0 6px currentColor, 6px 6px currentColor; }
 .remove-filter-btn::before { top: 4px; left: 4px; }
 /* No touch state: .is-touched lands PRESS_DELAY_MS after a finger settles, and the
    chip is removed on the pointerdown well before that, so it could only ever paint
