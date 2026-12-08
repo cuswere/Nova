@@ -1,4 +1,4 @@
-import { element, formatShortDate, loadFeatured } from './featured.js?v=b50d3ddf';
+import { element, formatShortDate, loadFeatured } from './featured.js?v=3b7e8312';
 import { initSharedPage } from './shared.js?v=14cd09b3';
 
 // How many of the archived articles the home page shows; the rest stay in the
@@ -112,7 +112,7 @@ function preview(article) {
 
     const heading = element('p', 'featured-line');
     heading.append(element('span', 'featured-title', article.title));
-    if (date) heading.append(element('span', 'featured-date', ` - ${date}`));
+    if (date) heading.append(element('span', 'featured-date', date));
     item.append(heading);
 
     if (article.opportunities?.length) {

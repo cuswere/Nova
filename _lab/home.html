@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Home type lab — Praxis Nova</title>
 <!-- Scratch prototype, not part of the site. Loads the real home page in a frame and
-     sets it in the Compact design: Martian Mono at one size, every stroke and line 2px.
+     sets it in the Compact design: Martian Mono, every stroke and line 2px.
      Delete the _lab folder when done. -->
 <style>
     :root { --field: #e5e4e1; --ink: #101010; --blue: #1010ff; }
@@ -19,6 +19,8 @@
     .row { display: flex; flex-wrap: wrap; gap: 6px; }
     .row button { font: inherit; padding: 3px 7px; background: #fff; border: 1px solid var(--ink); cursor: pointer; }
     .row button[aria-pressed="true"] { color: #fff; background: var(--ink); }
+    .size-control { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .size-control input { width: 64px; padding: 3px; font: inherit; color: inherit; background: #fff; border: 1px solid var(--ink); }
     .hint { color: #565656; font-size: 12px; }
     #readout { margin: 0; padding: 6px; font-size: 11px; white-space: pre; overflow-x: auto; background: #fff; border: 1px solid var(--ink); }
     main { display: grid; place-items: start center; overflow: auto; padding: 14px; }
@@ -30,11 +32,30 @@
 <aside>
     <h1>HOME TYPE LAB</h1>
     <fieldset>
-        <legend>SIZE (ALL TEXT)</legend>
+        <legend>SIZE (REST OF PAGE)</legend>
         <div class="row">
             <button type="button" id="size-16" aria-pressed="false">16px</button>
             <button type="button" id="size-18" aria-pressed="true">18px</button>
         </div>
+    </fieldset>
+    <fieldset>
+        <legend>FEATURED TEXT (PX)</legend>
+        <label class="size-control">Article titles <input id="article-size" type="number" min="10" max="48" step="1" value="16"></label>
+        <label class="size-control">Article dates <input id="article-date-size" type="number" min="10" max="48" step="1" value="14"></label>
+        <label class="size-control">Opportunity names <input id="name-size" type="number" min="10" max="48" step="1" value="16"></label>
+        <label class="size-control">Deadlines <input id="deadline-size" type="number" min="10" max="48" step="1" value="16"></label>
+    </fieldset>
+    <fieldset>
+        <legend>TOP EXTENDER (PX PAST TITLE START)</legend>
+        <label class="size-control">Overhang <input id="top-overhang" type="number" min="0" max="100" step="1" value="4"></label>
+    </fieldset>
+    <fieldset>
+        <legend>LOWER EXTENDER</legend>
+        <div class="row">
+            <button type="button" id="extender-short" aria-pressed="false">4px</button>
+            <button type="button" id="extender-edge" aria-pressed="true">Heading edge</button>
+        </div>
+        <p class="hint" id="extender-readout">Measuring heading edge…</p>
     </fieldset>
     <fieldset>
         <legend>VIEW</legend>
@@ -47,22 +68,32 @@
         <legend>WEIGHTS IN USE</legend>
         <pre id="readout">—</pre>
     </fieldset>
-    <p class="hint">Every piece of text at one size, on desktop and phones alike, and every stroke and line at 2px: the weight is measured in this browser so the letters' strokes come out at 2px. 18px matches the opportunity cards' titles. The PRAXIS logo keeps its own letterforms.</p>
+    <p class="hint">Titles and deadlines start at 16px, article dates at 14px. Change any size above to compare portions independently, on desktop or phone. The font weight recalibrates at each size to target 2px letter strokes; borders and underlines stay 2px. The main Opportunities button stays 24px. Article dates are hidden on phones; the wordmark is hidden in this study.</p>
 </aside>
 <main><iframe id="frame" src="../index.html" title="Home"></iframe></main>
 <script>
 const FONTS = 'https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap';
 const frame = document.getElementById('frame');
-const state = { size: 18 };
+const state = { size: 18, article: 16, articleDate: 14, name: 16, deadline: 16, topOverhang: 4, lowerToEdge: true };
 
-/* Compact: one size for all text (--t), every line 2px, so distinction comes only
+/* Compact: a base size (--t) plus independently sized featured text, every line 2px,
+   so distinction comes from size and
    from the mark: the buttons in capitals, article titles underlined, opportunity
    names plain, dates boxed. Spacing is drawn from the size, so 16px and 18px keep
    the same proportions. Featured reads as a ledger on desktop — date first in a fixed
    column, name after — and phones stack each row, since they scroll anyway. */
 const COMPACT_CSS = `
 html.compact { --stroke: 2px; --home-outline-width: 2px; --lh: calc(var(--t) * 1.5); }
+html.compact .home-wordmark { display: none; }
 html.compact body *, html.compact .page-title::before { font-size: var(--t) !important; }
+/* Local sizes inherit through nested text. The same calibration below reads each
+   element's computed size, so changing these values needs no weight edits. */
+html.compact .featured-list { --type-size: 16px; }
+html.compact .featured-list, html.compact .featured-list * { font-size: var(--type-size) !important; }
+html.compact .featured-title { --type-size: var(--article-size); }
+html.compact .featured-date { --type-size: var(--article-date-size); }
+html.compact .featured-opportunity-name { --type-size: var(--name-size); }
+html.compact .featured-opportunity-deadline { --type-size: var(--deadline-size); }
 html.compact span.option-btn { --option-btn-size: var(--t); text-transform: uppercase; letter-spacing: .06em; }
 /* The one exception to one size: the primary button at 24px. Its weight is set from
    its own size like everything else, so its strokes still come out at 2px — larger,
@@ -80,23 +111,41 @@ html.compact :is(.option-btn-opportunities, .option-btn-opportunities *) { font-
 }
 html.compact .featured-list { gap: var(--t); margin-top: calc(var(--t) / 2); }
 html.compact .featured-item { gap: calc(var(--t) / 4); }
-html.compact :is(.featured-line, .featured-opportunities, .featured-status) { line-height: var(--lh); }
-html.compact .featured-opportunities { gap: 0; margin-left: 2px; padding-left: calc(var(--t) * .75); border-left: 2px solid currentColor; }
+html.compact :is(.featured-line, .featured-opportunities, .featured-status) { line-height: 1.5; }
+html.compact .featured-opportunities { gap: 4px; margin-left: 2px; padding-left: calc(var(--t) * .75); border-left: 2px solid currentColor; }
 /* Dates boxed in the line width, as on the cards, so they part from names and titles. */
-html.compact :is(.featured-opportunity-deadline, .featured-date) { display: inline-block; padding: 0 4px; border: 2px solid currentColor; line-height: calc(var(--t) * 1.125); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
-html.compact .featured-date { margin-left: calc(var(--t) / 2); }
+html.compact :is(.featured-opportunity-deadline, .featured-date) { display: inline-block; padding: 0 4px; border: 2px solid currentColor; line-height: 1.125; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+html.compact .featured-line { display: flex; align-items: baseline; min-width: 0; }
+html.compact .featured-date { flex: 0 0 auto; margin-left: 0; text-align: right; }
+html.compact .featured-title { display: flex; flex: 1 1 auto; align-items: baseline; min-width: 0; }
+html.compact .featured-title::after { content: ''; flex: 1 1 auto; min-width: 8px; margin: 0 8px 4px; border-bottom: 2px dashed currentColor; }
 /* A ledger: the date first in a fixed column, the name after it. Dates line up down
    the branch, long names wrap within their own column, and there is no leader to
    shrink to a stub when they do. */
-html.compact .featured-opportunities li { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; column-gap: calc(var(--t) * .75); }
+html.compact .featured-opportunities li { --branch-gap: calc(var(--t) * .75); display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; column-gap: var(--branch-gap); }
 html.compact .featured-opportunity-leader { display: none; }
+/* Two separate horizontal strokes leave the date's right edge open. The lower
+   stroke starts at the bottom corner, moving down for additional title lines. */
+html.compact .featured-opportunity-name { position: relative; align-self: stretch; }
+html.compact .featured-opportunity-name::before,
+html.compact .featured-opportunity-name::after { content: ''; position: absolute; pointer-events: none; left: calc(-1 * var(--branch-gap)); height: 2px; background: currentColor; }
+html.compact .featured-opportunity-name::before { top: 1px; width: calc(var(--branch-gap) + var(--top-extender-overhang, 4px)); }
+html.compact .featured-opportunity-name::after { box-sizing: border-box; top: calc(var(--deadline-size) * 1.125 + 3px); height: calc(100% - 1lh + 2px); width: var(--lower-extender-width, calc(var(--branch-gap) + 4px)); background: none; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; }
 /* One width for every box: ten characters plus their letter-spacing, padding and border. */
-html.compact .featured-opportunity-deadline { order: -1; width: calc(10ch + .6em + 12px); margin-top: 1px; }
+html.compact .featured-opportunity-deadline { order: -1; width: calc(10ch + .6em + 12px); margin-top: 1px; border-right: 0; }
 @media (max-width: 700px) {
+    html.compact .featured-date, html.compact .featured-title::after { display: none; }
     /* Too narrow for a date column beside the names: each name takes the full width
        and its boxed date sits beneath it. */
-    html.compact .featured-opportunities li { display: block; margin-bottom: calc(var(--t) / 2); }
-    html.compact .featured-opportunity-deadline { display: table; margin-top: 2px; }
+    html.compact .featured-opportunities li { display: block; margin-bottom: 0; }
+    html.compact .featured-opportunity-name { display: block; }
+    html.compact .featured-opportunity-name::before,
+    html.compact .featured-opportunity-name::after { display: none; }
+    html.compact .featured-opportunity-deadline { position: relative; display: table; margin-top: 2px; }
+    html.compact .featured-opportunity-deadline::before,
+    html.compact .featured-opportunity-deadline::after { content: ''; position: absolute; pointer-events: none; left: 100%; height: 2px; background: currentColor; }
+    html.compact .featured-opportunity-deadline::before { top: -2px; width: var(--top-extender-overhang, 4px); }
+    html.compact .featured-opportunity-deadline::after { bottom: -2px; width: var(--lower-extender-width, 4px); }
     html.compact .featured-group { padding: 8px 16px 16px; }
 }`;
 
@@ -106,6 +155,10 @@ function applyLayout() {
     if (!doc.getElementById('lab-compact')) doc.head.append(Object.assign(doc.createElement('style'), { id: 'lab-compact', textContent: COMPACT_CSS }));
     doc.documentElement.classList.add('compact');
     doc.documentElement.style.setProperty('--t', `${state.size}px`);
+    doc.documentElement.style.setProperty('--top-extender-overhang', `${state.topOverhang}px`);
+    for (const [key, property] of [['article', 'article-size'], ['articleDate', 'article-date-size'], ['name', 'name-size'], ['deadline', 'deadline-size']]) {
+        doc.documentElement.style.setProperty(`--${property}`, `${state[key]}px`);
+    }
     // The article date is rendered as " - 07/10/26"; boxed, the dash would sit inside
     // the box. The lab trims it here — on the site it is a one-line change in home.js.
     for (const date of doc.querySelectorAll('.featured-date')) {
@@ -150,6 +203,26 @@ function weightFor(win, size) {
 
 function ownText(el) { return [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); }
 
+function sizeExtenders(doc, win) {
+    const heading = doc.querySelector('.featured-heading');
+    if (!heading) return;
+    const edge = heading.getBoundingClientRect().right;
+    const phone = win.matchMedia('(max-width: 700px)').matches;
+    let firstWidth;
+    for (const date of doc.querySelectorAll('.featured-opportunity-deadline')) {
+        const name = date.parentElement.querySelector('.featured-opportunity-name');
+        const width = Math.max(0, edge - date.getBoundingClientRect().right);
+        firstWidth ??= width;
+        for (const el of [name, date]) {
+            if (state.lowerToEdge) el.style.setProperty('--lower-extender-width', `${width}px`);
+            else el.style.removeProperty('--lower-extender-width');
+        }
+    }
+    if (firstWidth !== undefined) {
+        document.getElementById('extender-readout').textContent = `Heading edge: ${firstWidth.toFixed(2)}px from the date’s open corner${phone ? '' : ` (${(firstWidth - state.size * .75).toFixed(2)}px past the title start)`}. Updates with the viewport.`;
+    }
+}
+
 async function tune() {
     const doc = frame.contentDocument, win = frame.contentWindow;
     if (!doc?.body) return;
@@ -181,6 +254,7 @@ async function tune() {
     }
     const title = doc.querySelector('.page-title');
     if (title) style.textContent += `\n.page-title::before { font-weight: ${weightFor(win, parseFloat(win.getComputedStyle(title, '::before').fontSize))} !important; }`;
+    sizeExtenders(doc, win);
     document.getElementById('readout').textContent = ['  size  wght  stroke', ...[...used].map(([s, w]) => `${s.toFixed(1).padStart(5)}px  ${String(w).padStart(3)}  2px`)].join('\n');
 }
 
@@ -199,6 +273,21 @@ function switcher(options, apply) {
     els.forEach(([el, value]) => el.addEventListener('click', () => { els.forEach(([x]) => x.setAttribute('aria-pressed', String(x === el))); apply(value); }));
 }
 switcher([['size-16', 16], ['size-18', 18]], (v) => { state.size = v; tune(); });
+switcher([['extender-short', false], ['extender-edge', true]], (v) => { state.lowerToEdge = v; tune(); });
+const topOverhangInput = document.getElementById('top-overhang');
+topOverhangInput.addEventListener('input', () => {
+    if (!topOverhangInput.validity.valid || !Number.isFinite(topOverhangInput.valueAsNumber)) return;
+    state.topOverhang = topOverhangInput.valueAsNumber;
+    retune();
+});
+for (const [id, key] of [['article-size', 'article'], ['article-date-size', 'articleDate'], ['name-size', 'name'], ['deadline-size', 'deadline']]) {
+    const input = document.getElementById(id);
+    input.addEventListener('input', () => {
+        if (!input.validity.valid || !Number.isFinite(input.valueAsNumber)) return;
+        state[key] = input.valueAsNumber;
+        retune();
+    });
+}
 switcher([['desktop', false], ['phone', true]], (v) => { frame.classList.toggle('phone', v); });
 </script>
 </body>

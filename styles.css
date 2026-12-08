@@ -413,7 +413,7 @@ button { cursor: pointer; }
    details panel reaching Featured, so a negative value would let them collide.
    To close the gap instead, shrink the details panel itself — its padding or the
    16px .option-details-row type — and the gap follows it down. */
-.options-container {--featured-offset: 24px;--options-gap: 12px;/* box-shadow: 0 0 4px 4px white; *//* outline: var(--stroke) solid var(--blue-bright); */outline-offset: -1px;display: grid;grid-template-columns: repeat(2, minmax(0, 1fr));grid-template-rows: auto 1fr;gap: var(--options-gap);padding: 12px;min-height: 285px;}
+.options-container {--featured-offset: 24px;--options-gap: 12px;background: var(--white);/* box-shadow: 0 0 4px 4px white; *//* outline: var(--stroke) solid var(--blue-bright); */outline-offset: -1px;display: grid;grid-template-columns: repeat(2, minmax(0, 1fr));grid-template-rows: auto 1fr;gap: var(--options-gap);padding: 12px;min-height: 285px;}
 /* Placed explicitly rather than by source order: Featured comes last in the
    markup so the narrow layout can stack it directly under Opportunities, but on
    a wide screen it belongs in the space left below it. The 700px query hands
@@ -435,7 +435,7 @@ button { cursor: pointer; }
 /* Held out of sight until the Featured list lands, since its arrival moves them:
    they appear once, in their final place, instead of jumping down. See index.html. */
 .featured-pending .action-group { visibility: hidden; }
-.option-btn-container { min-width: 0; }
+.option-btn-container {min-width: 0;}
 span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke) var(--stroke) 0 var(--home-accent);font-family: var(--mono);font-size: var(--option-btn-size, clamp(23px, 3.3vw, 37px));line-height: 1;}
 /* The outline is inset the same 6px all round, but the ink inside it is not
    symmetrical: the top gap is measured to the cap-top, the bottom one to the
@@ -460,7 +460,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    The outline is inset from the button's own edge, so it only reads as the same
    fit at the same padding: at -8px against 9px of it, the line all but touched
    the text. Scaled by the same three quarters as everything else. */
-.option-btn-opportunities a { text-align: center; }
+.option-btn-opportunities a {text-align: center;/* color: var(--blue-bright); *//* background: var(--white); */}
 .option-btn-feedback { box-shadow: calc(var(--stroke)*-1) calc(var(--stroke)*-1) 0 var(--home-accent) !important; }
 .option-btn-feedback,
 .option-btn-grant-writer { --home-outline-offset: -6px; }
@@ -492,7 +492,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    panel sits above the other buttons, where a permanent gap is just dead space. */
 .option-details { visibility: hidden; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--stroke); margin-left: var(--stroke); padding: 8px;
     border: 0px solid var(--ink); border-top: 0;}
-.option-details.open { visibility: visible; box-shadow: 0 0px 4px var(--ink); }
+.option-details.open {visibility: visible;box-shadow: 0 0px 4px 0px var(--ink);}
 .option-details-row { display: contents; color: var(--ink); font-size: 16px; }
 .option-details a { text-decoration: underline; text-decoration-thickness: 2px; }
 @media (hover: hover) {
@@ -514,7 +514,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 /* Featured articles. Same fill and blue drop shadow as the option buttons so it
    reads as part of the same panel, at prose sizes so it stays secondary to them. */
 .featured-group {display: flex;flex-direction: column;min-width: 0;margin-top: var(--featured-offset);padding: 4px 12px 12px;background: transparent;outline: 0 solid var(--home-accent);box-shadow: var(--stroke) calc(var(--stroke) * -1) 0 var(--home-accent);font-family: var(--mono);}
-.featured-heading { margin: 0 0 4px; padding-bottom: 2px; border-bottom: var(--stroke) solid var(--home-accent); color: var(--home-accent); font-size: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.featured-heading {margin: 0 0 0px;padding-bottom: 2px;border-bottom: var(--stroke) solid var(--home-accent);color: var(--home-accent);font-size: 16px;font-weight: 600;letter-spacing: .04em;text-transform: uppercase;}
 .featured-list { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
 /* The whole card is the anchor, so the colour and the press states live here and
    everything inside inherits them — one source of truth, and a press reddens the
@@ -1273,3 +1273,87 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 
 .article .article-listing a:first-of-type .link-tail {
     color: var(--white);
+}
+
+/* Home study promoted from _lab/home.html. */
+html.home-compact {
+    --t: 20px;
+    --primary-size: 30px;
+    --article-size: 17px;
+    --article-date-size: 15px;
+    --name-size: 17px;
+    --deadline-size: 17px;
+    --top-extender-overhang: 4px;
+}
+
+html.home-compact { --stroke: 2px; --home-outline-width: 2px; --lh: calc(var(--t) * 1.5); }
+html.home-compact .home-wordmark { display: none; }
+/* The header keeps the size every other page gives it; :where adds no specificity,
+   so the local sizes below still win. */
+html.home-compact body *:not(:where(.page-header, .page-header *)) { font-size: var(--t) !important; }
+/* Local sizes inherit through nested text. */
+html.home-compact .featured-list { --type-size: 16px; }
+html.home-compact .featured-list, html.home-compact .featured-list * { font-size: var(--type-size) !important; }
+html.home-compact .featured-title { --type-size: var(--article-size); }
+html.home-compact .featured-date { --type-size: var(--article-date-size); }
+html.home-compact .featured-opportunity-name { --type-size: var(--name-size); }
+html.home-compact .featured-opportunity-deadline { --type-size: var(--deadline-size); }
+html.home-compact span.option-btn { --option-btn-size: var(--t); text-transform: uppercase; letter-spacing: .06em; }
+/* The one exception to one size: the primary button. */
+html.home-compact :is(.option-btn-opportunities, .option-btn-opportunities *) {font-size: var(--primary-size) !important;/* box-shadow: 0 0 8px 2px white; */}
+@media (min-width: 701px) {
+    /* The first right-column button's top-left 2px rule aligns with Featured's
+       heading underline. Include the panel offset, its top padding, heading line,
+       bottom padding and border, then account for the button's -2px shadow. */
+    html.home-compact .action-group { align-self: start; margin-top: calc(var(--featured-offset) + 1.35em + 10px); }
+}
+/* Short windows give up the extra breathing room above Featured (it is only ever added
+   on top of the space the details panel reserves), so at these sizes the page still fits
+   whole down to a 1280×610 window. */
+@media (min-width: 701px) and (max-height: 660px) {
+    html.home-compact .options-container { --featured-offset: 0px; }
+    html.home-compact .home-wordmark { margin-bottom: 8px; }
+}
+html.home-compact .featured-list { gap: var(--t); margin-top: calc(var(--t) / 2); }
+html.home-compact .featured-item { --featured-item-padding: 8px; padding: var(--featured-item-padding); gap: calc(var(--t) / 4); }
+html.home-compact :is(.featured-line, .featured-opportunities, .featured-status) { line-height: 1.5; }
+html.home-compact .featured-opportunities {gap: 4px;margin-left: 2px;padding-left: calc(var(--t) * .75);/* border-left: 2px solid currentColor; */}
+/* Dates boxed in the line width, as on the cards, so they part from names and titles. */
+html.home-compact :is(.featured-opportunity-deadline, .featured-date) { display: inline-block; padding: 0 4px; border: 2px solid currentColor; line-height: 1.125; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+html.home-compact .featured-line { display: flex; align-items: baseline; min-width: 0; }
+html.home-compact .featured-date {flex: 0 0 auto;margin-left: 0;text-align: right;border: 0;}
+html.home-compact .featured-title { display: flex; flex: 1 1 auto; align-items: baseline; min-width: 0; }
+html.home-compact .featured-title::after { content: ''; align-self: center; flex: 1 1 auto; min-width: 8px; margin: 0 8px; border-bottom: 2px dashed currentColor; }
+/* A ledger: the date first in a fixed column, the name after it. Dates line up down
+   the branch, long names wrap within their own column, and there is no leader to
+   shrink to a stub when they do. */
+html.home-compact .featured-opportunities li { --branch-gap: 14px; --deadline-box-height: calc(var(--deadline-size) * 1.125 + 4px); display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; column-gap: var(--branch-gap); }
+html.home-compact .featured-opportunity-leader { display: none; }
+/* Two separate horizontal strokes leave the date's right edge open. The lower
+   stroke starts at the bottom corner, moving down for additional title lines. */
+html.home-compact .featured-opportunity-name { position: relative; align-self: stretch; line-height: var(--deadline-box-height); }
+html.home-compact .featured-opportunity-name::before,
+html.home-compact .featured-opportunity-name::after { content: ''; position: absolute; pointer-events: none; left: calc(-1 * var(--branch-gap)); height: 2px; background: currentColor; }
+html.home-compact .featured-opportunity-name::before {top: 0;/* width: 1px; */}
+/* The title column ends one link-padding short of the heading underline. Extend
+   across that padding as well as the gap; no delayed DOM measurement is needed. */
+/* Share the date's explicit box height rather than reconstructing it from a
+   separate text line box. Overlap its last 2px so zoom rounding cannot open a seam. */
+html.home-compact .featured-opportunity-name::after { box-sizing: border-box; left: calc(-1 * var(--branch-gap) - 2px); top: calc(var(--deadline-box-height) - 2px); bottom: 0; height: auto; width: var(--lower-extender-width, calc(100% + var(--branch-gap) + var(--featured-item-padding) + 2px)); background: none; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; }
+/* One width for every box: ten characters plus their tracking, padding and border. */
+html.home-compact .featured-opportunity-deadline {order: -1;width: calc(10 * (1ch + .06em) + 12px);height: var(--deadline-box-height);margin-top: 0;/* border-right: 0; */}
+@media (max-width: 700px) {
+    html.home-compact .featured-date, html.home-compact .featured-title::after { display: none; }
+    /* Too narrow for a date column beside the names: each name takes the full width
+       and its boxed date sits beneath it. */
+    html.home-compact .featured-opportunities li { container-type: inline-size; display: block; margin-bottom: 0; }
+    html.home-compact .featured-opportunity-name { display: block; line-height: 1.5; }
+    html.home-compact .featured-opportunity-name::before,
+    html.home-compact .featured-opportunity-name::after { display: none; }
+    html.home-compact .featured-opportunity-deadline { position: relative; display: table; margin-top: 2px; }
+    html.home-compact .featured-opportunity-deadline::before,
+    html.home-compact .featured-opportunity-deadline::after { content: ''; position: absolute; pointer-events: none; left: 100%; height: 2px; background: currentColor; }
+    html.home-compact .featured-opportunity-deadline::before {top: -2px;/* width: var(--top-extender-overhang, 4px); */}
+    html.home-compact .featured-opportunity-deadline::after { left: calc(100% - 2px); bottom: -2px; width: var(--lower-extender-width, calc(100cqw - (10 * (1ch + .06em) + 12px) + var(--featured-item-padding) + 2px)); }
+    html.home-compact .featured-group { padding: 8px 16px 16px; }
+}

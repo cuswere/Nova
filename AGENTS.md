@@ -33,6 +33,7 @@ The scheduled workflow runs `sync-opportunities`, then `publish-data`. New clean
 - `sync-opportunities.js` — collection and upsert entrypoint.
 - `publish.js` — static JSON publisher.
 - `featured-pipeline/feed.js` and `sync-featured.js` — home-page featured articles from the Praxis blog feed; see `docs/featured.md`.
+- Shelved, not used by the site: `_lab/gridtype.js` (home text redrawn as 2px SVG grid letters; `_lab/specimen.html` shows every glyph) and `fonts/relief-singleline/` with `tools/retrace-font.mjs` (a stroked single-line font). Both were tries at a uniform 2px line on the home page.
 
 The leading Sheet columns are the public contract. `fees` means application or submission fee only; blank means unknown. `country` means applicant eligibility, not host location. `PUBLISHED_EXTRA_FIELDS` carries fee, award, and eligibility details used by the frontend without changing the leading Sheet-column contract.
 

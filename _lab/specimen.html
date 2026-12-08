@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Grid letters specimen — Praxis Nova</title>
+<!-- Every glyph in gridtype.js at both unit sizes. -->
+<style>
+    body { margin: 8px; background: #e5e4e1; color: #1010ff; font-family: sans-serif; }
+    p { margin: 0 0 10px; line-height: 1.6; letter-spacing: 1px; }
+    .s16 { font-size: 16px; }
+    .s24 { font-size: 24px; }
+    .rule { border-top: 2px solid currentColor; margin-bottom: 10px; }
+    /* The grid-letter rules from styles.css. */
+    .gt-word { display: inline-block; vertical-align: baseline; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 2; }
+    .gt-ul { visibility: hidden; }
+    .gt[data-underlined] .gt-ul { visibility: inherit; }
+    .gt-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<p class="s24">ABCDEFGHIJKLM</p>
+<p class="s24">NOPQRSTUVWXYZ</p>
+<p class="s24">abcdefghijklm</p>
+<p class="s24">nopqrstuvwxyz</p>
+<div class="rule"></div>
+<p class="s16">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+<p class="s16">abcdefghijklmnopqrstuvwxyz</p>
+<p class="s16">0123456789 .,:;!?'"-–—−+/()&amp;… λƛʷ</p>
+<p class="s16"><u>Quick zigzag waltz, jumpy vexing kings</u></p>
+<script type="module">
+    import { startGridLetters } from './gridtype.js';
+    startGridLetters();
+</script>
+</body>
+</html>
