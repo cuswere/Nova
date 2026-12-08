@@ -794,7 +794,8 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    would make a click in the popup restyle the token as if hovered.
    :focus-visible matches keyboard focus only, so the keyboard affordance
    survives while mouse-driven focus stays invisible. */
-.detail-token.has-details:focus-visible .detail-token-label::after { display: block; }
+.detail-token.has-details:focus-visible:not(.popup-dismissed) .detail-token-label::after,
+.detail-token.popup-open .detail-token-label::after { display: block; }
 /* Sits flush against the INSIDE of the cell's border (top/right: 0 lands
    exactly on the padding edge) rather than extending out over it, so the
    cell's own border stays visible unbroken. Only the inner two sides get
@@ -802,27 +803,16 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    instead of a second coincident line, so there's nothing to drift at
    different zoom levels. */
 .detail-token-fold { position: absolute; top: 0; right: 0; width: var(--detail-fold-size, 13px); height: var(--detail-fold-size, 13px); display: grid; place-items: center; color: var(--blue-bright); background: inherit; border-bottom: 1px solid var(--blue-bright); border-left: 1px solid var(--blue-bright); font-size: 12px; font-weight: 700; line-height: 1; z-index: 3; }
-/* Hover/focus inks the fold in so the "+" stays clearly visible; the eligibility
-   and award tokens clear their field wash so the filled corner reads cleanly. */
-.detail-token.has-details:focus-visible:not(.popup-pinned) .detail-token-fold { color: var(--detail-fold-clear); background: var(--blue-bright); }
+/* Hover/focus/touch-open inks the corner fold in so the "+" stays clearly
+   visible without inverting the whole tile. */
+.detail-token.has-details:focus-visible:not(.popup-dismissed) .detail-token-fold,
+.detail-token.popup-open .detail-token-fold { color: var(--detail-fold-clear); background: var(--blue-bright); }
 .award-cell.detail-token.has-details:focus-visible,
 .eligibility-cell.detail-token.has-details:focus-visible { background: #fff; }
-/* Pinned is the full inversion, and must win over the hover/focus rules. */
-.detail-token.popup-pinned,
-.award-cell.detail-token.has-details.popup-pinned:hover,
-.award-cell.detail-token.has-details.popup-pinned:focus-visible,
-.eligibility-cell.detail-token.has-details.popup-pinned:hover,
-.eligibility-cell.detail-token.has-details.popup-pinned:focus-visible { color: #fff; background: var(--blue-bright); }
-/* Pinned keeps the corner fold cleared to the cell's resting surface with a
-   visible blue "×" inside so closing the popup stays obvious. */
-.detail-token.popup-pinned .detail-token-fold { color: var(--blue-bright); background: var(--detail-fold-clear); }
-/* The cleared fold has to match the cell it sits in, or the corner reads as a
-   hole rather than a lifted flap; the fee token's field is amber, not white. */
+/* The inverted "+" uses the cell's resting surface as its ink colour. */
 .fee-cell.detail-token.has-details { --detail-fold-clear: var(--amber); }
 .details-popup {position: absolute;--dialogue-background: var(--field);right: -1px;bottom: 100%;transform: translateX(calc(var(--popup-inline-offset, 0px) + var(--popup-shift-x, 0px)));z-index: 40;display: none;width: max-content;min-width: 25px;max-width: min(340px, 75vw);padding-bottom: var(--detail-tail-length);color: var(--ink);font-size: 14px;font-weight: 400;line-height: 1.4;text-align: left;text-transform: none;letter-spacing: 0;cursor: default;user-select: text;}
-/* An actively hovered popup always wins over a merely pinned one that happens
-   to sit later in paint order. */
-.detail-token.has-details:focus-visible:not(.popup-pinned) .details-popup { z-index: 41; }
+.detail-token.has-details:focus-visible .details-popup { z-index: 41; }
 .fee-cell .details-popup {--dialogue-background: var(--amber);--popup-inline-offset: 50%;right: var(--detail-fold-center-offset);}
 .fee-cell .details-popup-content {text-align: center;font-size: 16px;background: var(--dialogue-background);color: black;}
 .details-popup-content {position: relative;z-index: 1;display: block;max-height: 220px;overflow-y: auto;padding: 6px 10px;overflow-wrap: anywhere;color: black;background: var(--dialogue-background);/* outline: 1px solid var(--ink); */box-shadow: 0px 0px 2px 0px var(--ink);cursor: default;}
@@ -886,19 +876,15 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
     .detail-token.popup-down .details-popup.has-more::after { bottom: 3px; }
 }
 .detail-token.has-details:focus-visible .details-popup,
-.detail-token.popup-pinned .details-popup { display: block; }
+.detail-token.popup-open .details-popup { display: block; }
 .detail-token.popup-dismissed .details-popup { display: none !important; }
 /* Every hover affordance lives here rather than beside its focus twin above,
    because touch browsers synthesize hover from incidental contact — a finger
    passing over a token mid-scroll would open and restyle it. Gated on a real
-   hovering pointer, touch is left with the deliberate tap (which only fires on
-   press and release together) as the single way in, and desktop is unchanged.
-   These trail the pinned rules, but pinned wins on specificity, not order. */
+   hovering pointer, touch uses .popup-open on tap instead. */
 @media (hover: hover) {
-    .detail-token.has-details:hover .detail-token-label::after { display: block; }
-    .detail-token.has-details:not(.popup-pinned):hover .detail-token-fold { color: var(--detail-fold-clear); background: var(--blue-bright); }
-    .award-cell.detail-token.has-details:hover,
-    .eligibility-cell.detail-token.has-details:hover { }
+    .detail-token.has-details:not(.popup-dismissed):hover .detail-token-label::after { display: block; }
+    .detail-token.has-details:not(.popup-dismissed):hover .detail-token-fold { color: var(--detail-fold-clear); background: var(--blue-bright); }
     .detail-token.has-details:hover .details-popup { z-index: 41; display: block; }
 }
 /* Award info sits to the left of eligibility in a shared right-aligned row;

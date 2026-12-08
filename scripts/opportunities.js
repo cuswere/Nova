@@ -396,7 +396,7 @@ function detailToken(className, labelText, details, ariaPrefix) {
     const cell = element('div', `grid-cell field ${className} detail-token has-details`);
     cell.tabIndex = 0;
     cell.setAttribute('role', 'button');
-    cell.setAttribute('aria-pressed', 'false');
+    cell.setAttribute('aria-expanded', 'false');
     cell.setAttribute('aria-label', `${ariaPrefix}: ${plainProse(details)}`);
 
     const label = element('span', 'detail-token-label', labelText);
@@ -760,29 +760,40 @@ function setupDetailsPopups() {
         window.requestAnimationFrame(() => { box.style.opacity = ''; });
     };
 
-    const setPinned = (cell, pinned) => {
-        cell.classList.toggle('popup-pinned', pinned);
-        cell.setAttribute('aria-pressed', String(pinned));
-        cell.querySelector('.detail-token-fold').textContent = pinned ? '×' : '+';
-        if (!pinned) repaintBox();
+    const canHover = () => window.matchMedia('(hover: hover)').matches;
+
+    const setOpen = (cell, open) => {
+        cell.classList.toggle('popup-open', open);
+        cell.setAttribute('aria-expanded', String(open));
+        if (!open) repaintBox();
     };
 
-    const togglePinned = (cell) => {
-        if (cell.classList.contains('popup-pinned')) {
-            setPinned(cell, false);
-            cell.classList.add('popup-dismissed');
+    const toggleToken = (cell) => {
+        // On hovering pointers, hover already opens the popup: clicking simply
+        // dismisses it (and a second click brings it back) with no sticky pin.
+        if (canHover()) {
+            const dismissed = cell.classList.toggle('popup-dismissed');
+            cell.setAttribute('aria-expanded', String(!dismissed));
+            if (!dismissed) {
+                place(cell);
+                window.requestAnimationFrame(() => { if (!cell.classList.contains('popup-dismissed')) place(cell); });
+            }
+            return;
+        }
+        // Touch has no hover, so tapping opens/closes the popup in place.
+        if (cell.classList.contains('popup-open')) {
+            setOpen(cell, false);
             cell.blur();
             return;
         }
-        box.querySelectorAll('.detail-token.popup-pinned').forEach((other) => setPinned(other, false));
-        cell.classList.remove('popup-dismissed');
-        setPinned(cell, true);
+        box.querySelectorAll('.detail-token.popup-open').forEach((other) => setOpen(other, false));
+        setOpen(cell, true);
         place(cell);
         // The popup is measured in the same tick it is revealed. Re-place once the
         // frame has actually been laid out, so anything that settled late is
         // measured against what is really on screen. place() is idempotent, so on
         // the common path this just confirms the first answer.
-        window.requestAnimationFrame(() => { if (cell.classList.contains('popup-pinned')) place(cell); });
+        window.requestAnimationFrame(() => { if (cell.classList.contains('popup-open')) place(cell); });
     };
 
     const tokenFrom = (event) => event.target.closest?.('.detail-token.has-details');
@@ -793,21 +804,23 @@ function setupDetailsPopups() {
     }, true);
     box.addEventListener('mouseover', (event) => { const cell = tokenFrom(event); if (cell) place(cell); });
     box.addEventListener('focusin', (event) => { const cell = tokenFrom(event); if (cell) place(cell); });
-    /* Pinned on the way down, not on release: the popup is the token's entire
-       response, so waiting for the finger to lift left the press looking inert
-       for as long as it lasted. The click that follows is the same gesture
-       already answered, so it is swallowed rather than toggling back. */
-    let pinnedOnDown = false;
+    box.addEventListener('focusout', (event) => {
+        const cell = tokenFrom(event);
+        if (cell && !cell.contains(event.relatedTarget)) cell.classList.remove('popup-dismissed');
+    });
+    /* Handled on pointerdown so both desktop click-to-dismiss and touch taps
+       respond immediately; the synthesized click that follows is swallowed. */
+    let handledOnDown = false;
     box.addEventListener('pointerdown', (event) => {
         // Cleared here as well as on use, so a press that never becomes a click —
         // dragged off the token, or turned into a scroll — leaves nothing armed.
-        pinnedOnDown = false;
+        handledOnDown = false;
         if (event.button !== 0) return;
         if (event.target.closest('.details-popup')) return;
         const cell = tokenFrom(event);
         if (!cell) return;
-        togglePinned(cell);
-        pinnedOnDown = true;
+        toggleToken(cell);
+        handledOnDown = true;
     });
     box.addEventListener('click', (event) => {
         if (event.target.closest('.details-popup')) return;
@@ -815,18 +828,19 @@ function setupDetailsPopups() {
         if (!cell) return;
         // Keyboard and assistive activations arrive as a click with no press
         // before it, and still need the toggle.
-        if (pinnedOnDown) pinnedOnDown = false;
-        else togglePinned(cell);
+        if (handledOnDown) handledOnDown = false;
+        else toggleToken(cell);
     });
     box.addEventListener('keydown', (event) => {
         const cell = tokenFrom(event);
         if (!cell) return;
         if (['Enter', ' '].includes(event.key)) {
             event.preventDefault();
-            togglePinned(cell);
-        } else if (event.key === 'Escape' && cell.classList.contains('popup-pinned')) {
+            toggleToken(cell);
+        } else if (event.key === 'Escape') {
             event.preventDefault();
-            togglePinned(cell);
+            if (cell.classList.contains('popup-open')) setOpen(cell, false);
+            else cell.classList.add('popup-dismissed');
         }
     });
     box.addEventListener('mouseout', (event) => {
@@ -835,8 +849,8 @@ function setupDetailsPopups() {
     });
     document.addEventListener('click', (event) => {
         const selected = tokenFrom(event);
-        box.querySelectorAll('.detail-token.popup-pinned').forEach((cell) => {
-            if (cell !== selected) setPinned(cell, false);
+        box.querySelectorAll('.detail-token.popup-open').forEach((cell) => {
+            if (cell !== selected) setOpen(cell, false);
         });
     });
 }
