@@ -1,5 +1,5 @@
-import { element, formatDate, loadFeatured, renderBlocks } from './featured.js?v=e96e1853';
-import { initSharedPage } from './shared.js?v=17b861e8';
+import { element, formatDate, loadFeatured, renderBlocks } from './featured.js?v=924ab087';
+import { initSharedPage } from './shared.js?v=31ca9b7b';
 
 function notFound(message) {
     const fragment = document.createDocumentFragment();

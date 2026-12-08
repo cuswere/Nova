@@ -1,7 +1,7 @@
 /* Shared by the home-page preview and the article page. The JSON it reads is
    written by sync-featured.js from the Praxis blog feed; see docs/featured.md. */
 
-const FEATURED_DATA = 'data/featured.json?v=1c7ec1ee';
+const FEATURED_DATA = 'data/featured.json?v=a68ed192';
 const FEATURED_REQUEST_TIMEOUT_MS = 8000;
 const FEATURED_REQUEST_ATTEMPTS = 2;
 

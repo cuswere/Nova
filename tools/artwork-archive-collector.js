@@ -8,12 +8,45 @@
     const visited = new Set();
     let url = new URL('/call-for-entry', location.origin);
 
-    const DETAIL_CONCURRENCY = 3;
-    const DETAIL_START_STAGGER_MS = 100;
-    const LISTING_PAGE_DELAY_MS = 750;
+    const REQUEST_DELAY_MS = 2_000;
+    const RATE_LIMIT_DELAY_MS = 60_000;
+    const MAX_RATE_LIMIT_RETRIES = 2;
+    const MAX_AUTOMATIC_WAIT_MS = 5 * 60_000;
+    let nextRequestAt = 0;
     const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
     const text = (value) => String(value || '').replace(/\s+/g, ' ').trim();
     const isArtworkArchive = (hostname) => /(^|\.)artworkarchive\.com$/i.test(hostname);
+
+    async function fetchPage(pageUrl) {
+        const requestDelay = nextRequestAt - Date.now();
+        if (requestDelay > 0) await pause(requestDelay);
+
+        for (let retries = 0; ; retries += 1) {
+            const response = await fetch(pageUrl, { credentials: 'include' });
+            if (response.ok) {
+                const html = await response.text();
+                nextRequestAt = Date.now() + REQUEST_DELAY_MS;
+                return new DOMParser().parseFromString(html, 'text/html');
+            }
+            if (response.status !== 429) throw new Error(`${response.status} while loading ${pageUrl}`);
+
+            const retryAfter = response.headers.get('Retry-After')?.trim();
+            const retryAfterMs = /^\d+$/.test(retryAfter || '')
+                ? Number(retryAfter) * 1_000
+                : Date.parse(retryAfter) - Date.now();
+            const delay = Number.isNaN(retryAfterMs)
+                ? RATE_LIMIT_DELAY_MS * 2 ** retries
+                : Math.max(REQUEST_DELAY_MS, retryAfterMs);
+            const waitSeconds = Math.ceil(delay / 1_000);
+
+            if (retries >= MAX_RATE_LIMIT_RETRIES || delay > MAX_AUTOMATIC_WAIT_MS) {
+                throw new Error(`Artwork Archive rate-limited ${pageUrl} (HTTP 429). Wait at least ${waitSeconds} seconds before running the collector again.`);
+            }
+
+            console.warn(`Nova: Artwork Archive returned 429 for ${pageUrl}. Retrying in ${waitSeconds} seconds.`);
+            await pause(delay);
+        }
+    }
 
     function prose(element) {
         if (!element) return '';
@@ -102,10 +135,7 @@
         if (!listingAnchor) return null;
 
         const listingUrl = new URL(listingAnchor.getAttribute('href'), pageUrl).href;
-        const response = await fetch(listingUrl, { credentials: 'include' });
-        if (!response.ok) throw new Error(`${response.status} while loading ${listingUrl}`);
-
-        const detailPage = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const detailPage = await fetchPage(listingUrl);
         const learnMore = [...detailPage.querySelectorAll('a[href]')].find((anchor) => {
             const labels = [anchor.textContent, anchor.getAttribute('aria-label'), anchor.getAttribute('title')]
                 .map(text)
@@ -122,43 +152,19 @@
         };
     }
 
-    async function mapWithConcurrency(items, limit, mapper) {
-        const results = new Array(items.length);
-        let nextIndex = 0;
-        async function worker(workerIndex) {
-            while (nextIndex < items.length) {
-                const index = nextIndex;
-                nextIndex += 1;
-                /* Stagger starts within the small worker pool so the source
-                   does not receive a burst of identical detail-page requests. */
-                if (workerIndex) await pause(workerIndex * DETAIL_START_STAGGER_MS);
-                results[index] = await mapper(items[index], index);
-            }
-        }
-        await Promise.all(Array.from({ length: Math.min(limit, items.length) }, (_, index) => worker(index)));
-        return results;
-    }
-
     while (url && !visited.has(url.href)) {
         visited.add(url.href);
         console.log(`Nova: collecting ${url.href}`);
-        const response = await fetch(url, { credentials: 'include' });
-        if (!response.ok) throw new Error(`${response.status} while loading ${url.href}`);
-
-        const documentForPage = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const documentForPage = await fetchPage(url.href);
         const cards = [...documentForPage.querySelectorAll('article')]
             .filter((card) => card.querySelector('a[href^="/call-for-entry/"] h3'));
         if (!cards.length) throw new Error(`No opportunities found on ${url.href}`);
 
-        const resolvedCards = await mapWithConcurrency(cards, DETAIL_CONCURRENCY, async (card) => {
+        const exportedCards = [];
+        for (const card of cards) {
             const name = text(card.querySelector('h3')?.textContent);
             console.log(`Nova: resolving ${name}`);
             const resolved = await learnMoreUrl(card, url.href);
-            return { card, name, resolved };
-        });
-
-        const exportedCards = [];
-        for (const { card, name, resolved } of resolvedCards) {
             if (!resolved?.externalUrl) {
                 unresolved.push({ name, listingUrl: resolved?.listingUrl || '' });
                 continue;
@@ -179,7 +185,6 @@
             .map((link) => new URL(link.getAttribute('href'), url))
             .find((candidate) => Number(candidate.searchParams.get('page')) === currentPage + 1);
         url = next || null;
-        if (url) await pause(LISTING_PAGE_DELAY_MS);
     }
 
     const payload = {
