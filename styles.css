@@ -915,7 +915,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 .applied-filters { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 4px; min-height: 38px; overflow: visible; border: 1px solid var(--ink); padding: 6px; background: var(--field); }
 .filter-item { font-size: 14px; color: var(--muted); }
 .active-filter { display: flex; gap: 5px; align-items: center; padding: 2px 4px; color: #fff; background: var(--blue-bright); }
-.exclude-filter { color: var(--blue-bright); background: var(--amber); font-weight: bold; }
+.exclude-filter { background: var(--amber); }
 .rolling-filter {background: transparent;outline: 1px solid var(--blue-bright);outline-offset: -1px;color: var(--blue-bright);font-weight: bold;/* box-shadow: 2px 2px 0 var(--blue-bright); */}
 /* Typed text rather than a facet, so it doesn't take the blue every chip picked
    from a menu wears. The × inherits this colour. */
