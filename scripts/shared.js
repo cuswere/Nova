@@ -5,10 +5,21 @@
 const PRESSABLE = 'a[href], button, [role="option"]';
 
 export function initSharedPage() {
+    setupFocusSource();
     setupNavigationState();
     setupExitConfirm();
 }
 
+/* Focus outlines are for finding your place with the keyboard. Marks the page
+   while a pointer was the last input used (html[data-pointer]) so styles.css
+   suppresses click/tap focus rings, and clears only on Tab. */
+function setupFocusSource() {
+    const root = document.documentElement;
+    window.addEventListener('pointerdown', () => root.setAttribute('data-pointer', ''), true);
+    window.addEventListener('keydown', (event) => {
+        if (event.key === 'Tab') root.removeAttribute('data-pointer');
+    }, true);
+}
 /* Confirms before handing the reader off to another site. Driven by the
    data-confirm-exit attribute rather than a URL, so the dialog is reusable and
    the destination stays declared in the markup — the article page marks up its
