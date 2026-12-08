@@ -144,7 +144,7 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-a { color: var(--blue-bright); text-decoration: none; }
+a { color: var(--blue-bright); text-decoration: none; text-decoration-skip-ink: none; }
 /* Every :hover rule in this file is gated on a hovering pointer. A touch browser
    parks a synthetic cursor wherever you last tapped, so whatever ends up under
    that point inherits hover and keeps it until the next tap somewhere else —
@@ -530,7 +530,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
     transition: box-shadow 0ms steps(4, end);
     }
 .featured-line { margin: 0; font-size: 16px; line-height: 1.2; }
-.featured-title { color: inherit; text-decoration: underline; font-weight: bold; text-decoration-thickness: var(--stroke) !important;  }
+.featured-title { color: inherit; text-decoration: underline; text-decoration-skip-ink: none; font-weight: bold; text-decoration-thickness: var(--stroke) !important;  }
 .featured-date { white-space: nowrap; font-size: 13px; }
 @media (hover: hover) {
     /* text-decoration: none overrides the site-wide a:hover underline, which would
@@ -1151,7 +1151,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 .article-list li { margin-bottom: 6px; }
 .article hr { margin: 24px 0; border: 0; border-top: 1px solid var(--ink); }
 .article-image { display: block; max-width: 100%; height: auto; margin: 0 0 15px; }
-.article a { color: var(--blue-bright); font-weight: bold; text-decoration: underline; text-decoration-thickness: var(--stroke); text-underline-offset: 2px; padding: 1px 2px; line-height: 17px; display: inline-block; }
+.article a { color: var(--blue-bright); font-weight: bold; text-decoration: underline; text-decoration-thickness: var(--stroke); text-underline-offset: 3px; text-decoration-skip-ink: none; padding: 1px 2px; line-height: 17px; display: inline-block; }
 /* Prose links go back to being inline. An inline-block is sized to the width
    available rather than to its own longest line, so a wrapped one fills the
    column whatever it holds and pushes the punctuation after it onto a line of its
@@ -1322,7 +1322,7 @@ html.home-compact .featured-title::after { content: ''; align-self: center; flex
 /* A ledger: the date first in a fixed column, the name after it. Dates line up down
    the branch, long names wrap within their own column, and there is no leader to
    shrink to a stub when they do. */
-html.home-compact .featured-opportunities li { --branch-gap: 14px; --deadline-box-height: calc(var(--deadline-size) * 1.125 + 2 * var(--stroke)); display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; column-gap: var(--branch-gap); }
+html.home-compact .featured-opportunities li { --branch-gap: 14px; --deadline-box-width: calc(12 * (1ch + .06em) + 8px + 2 * var(--stroke)); --deadline-box-height: calc(var(--deadline-size) * 1.125 + 2 * var(--stroke)); display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; column-gap: var(--branch-gap); }
 html.home-compact .featured-opportunity-leader { display: none; }
 /* Two separate horizontal strokes leave the date's right edge open. The lower
    stroke starts at the bottom corner, moving down for additional title lines. */
@@ -1335,8 +1335,9 @@ html.home-compact .featured-opportunity-name::before {top: 0;/* width: 1px; */}
 /* Share the date's explicit box height rather than reconstructing it from a
    separate text line box. Overlap its last stroke width so zoom rounding cannot open a seam. */
 html.home-compact .featured-opportunity-name::after { box-sizing: border-box; left: calc(-1 * var(--branch-gap) - var(--stroke)); top: calc(var(--deadline-box-height) - var(--stroke)); bottom: 0; height: auto; width: var(--lower-extender-width, calc(100% + var(--branch-gap) + var(--featured-item-padding) + var(--stroke))); background: none; border-left: var(--stroke) solid currentColor; border-bottom: var(--stroke) solid currentColor; }
-/* One width for every box: ten characters plus their tracking, padding and border. */
-html.home-compact .featured-opportunity-deadline {order: -1;width: calc(10 * (1ch + .06em) + 8px + 2 * var(--stroke));height: var(--deadline-box-height);margin-top: 0;/* border-right: 0; */}
+/* One width for every box: twelve characters ("SEPTEMBER 30") plus tracking, padding and border,
+   with min-width + max-content so an unusually long label still cannot clip through the border. */
+html.home-compact .featured-opportunity-deadline {order: -1;min-width: var(--deadline-box-width);width: max-content;height: var(--deadline-box-height);margin-top: 0;/* border-right: 0; */}
 @media (max-width: 700px) {
     html.home-compact .featured-date, html.home-compact .featured-title::after { display: none; }
     /* Too narrow for a date column beside the names: each name takes the full width
@@ -1345,10 +1346,10 @@ html.home-compact .featured-opportunity-deadline {order: -1;width: calc(10 * (1c
     html.home-compact .featured-opportunity-name { display: block; line-height: 1.5; }
     html.home-compact .featured-opportunity-name::before,
     html.home-compact .featured-opportunity-name::after { display: none; }
-    html.home-compact .featured-opportunity-deadline { position: relative; display: table; margin-top: var(--stroke); }
+    html.home-compact .featured-opportunity-deadline { position: relative; display: table; width: var(--deadline-box-width); margin-top: var(--stroke); }
     html.home-compact .featured-opportunity-deadline::before,
     html.home-compact .featured-opportunity-deadline::after { content: ''; position: absolute; pointer-events: none; left: 100%; height: var(--stroke); background: currentColor; }
     html.home-compact .featured-opportunity-deadline::before {top: calc(-1 * var(--stroke));/* width: var(--top-extender-overhang, 4px); */}
-    html.home-compact .featured-opportunity-deadline::after { left: calc(100% - var(--stroke)); bottom: calc(-1 * var(--stroke)); width: var(--lower-extender-width, calc(100cqw - (10 * (1ch + .06em) + 8px + 2 * var(--stroke)) + var(--featured-item-padding) + var(--stroke))); }
+    html.home-compact .featured-opportunity-deadline::after { left: calc(100% - var(--stroke)); bottom: calc(-1 * var(--stroke)); width: var(--lower-extender-width, calc(100cqw - var(--deadline-box-width) + var(--featured-item-padding) + var(--stroke))); }
     html.home-compact .featured-group { padding: 8px 16px 16px; }
 }
