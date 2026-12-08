@@ -1176,9 +1176,9 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    is put in it. */
 .article .article-listing a:first-of-type {background: var(--green);color: var(--white);/* box-shadow: 0 0 4px 2px var(--green); */padding: 6px}
 @media (hover: hover) {
-    .article a:hover { text-decoration: none; outline: var(--stroke) solid var(--blue-bright); outline-offset: 2px; }
-    .article .article-listing a:hover { text-decoration: none; outline: var(--stroke) solid var(--blue-bright); outline-offset: 2px; }
-    .article .article-listing a:first-of-type:hover { text-decoration-line: underline; outline-color: var(--green); outline-offset: 4px; }
+    .article a:hover { outline: var(--stroke) solid var(--blue-bright); outline-offset: 2px; }
+    .article .article-listing a:hover { outline: var(--stroke) solid var(--blue-bright); outline-offset: 2px; }
+    .article .article-listing a:first-of-type:hover { outline-color: var(--green); outline-offset: 4px; }
 }
 .article a.is-touched { text-decoration-thickness: var(--stroke); }
 .article a.is-pressing, .article a.is-navigating { color: var(--blue-bright); outline-color: var(--blue-bright); }
