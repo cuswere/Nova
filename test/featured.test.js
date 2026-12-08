@@ -132,13 +132,27 @@ test('lists the opportunities a real post carries, and nothing else in it', () =
     ]);
 });
 
-test('takes the first link as the name and skips paragraphs missing a link or a deadline', () => {
+test('reads a bold deadline and skips unrelated bold text and mid-paragraph links without dates', () => {
     const blocks = parseArticleBody(`
         <p>Opening prose with a <a href="https://example.com/none">link</a> and no deadline.</p>
         <p><a href="https://example.com/a">Award A</a> pays <strong>$500</strong>, more at <a href="https://example.com/a2">the website</a>. Deadline is <strong>August 15</strong>.</p>
         <p>A deadline of <strong>August 16</strong> with no link at all.</p>
     `);
-    assert.deepEqual(extractOpportunities(blocks), [{ title: 'Award A', deadline: '$500' }]);
+    assert.deepEqual(extractOpportunities(blocks), [{ title: 'Award A', deadline: 'August 15' }]);
+});
+
+test('flags an opening external title without requiring a deadline', () => {
+    const blocks = parseArticleBody(`
+        <p><a href="https://docs.google.com/forms/d/example"><strong>Moulin/Belle’s residency</strong></a> welcomes artists. <a href="https://docs.google.com/forms/d/example">Visit the website for details and deadlines</a>.</p>
+        <p><a href="https://example.com/residency">Another residency</a> welcomes artists year-round.</p>
+        <p><a href="https://www.praxiscenterforaestheticstudies.com/">Praxis Center</a> helps artists find their next opportunity.</p>
+        <p><a href="/resources/">See the full roster</a>. Deadline is <strong>August 15</strong>.</p>
+    `);
+    assert.deepEqual(blocks.map((block) => Boolean(block.listing)), [true, true, false, false]);
+    assert.deepEqual(extractOpportunities(blocks), [
+        { title: 'Moulin/Belle’s residency' },
+        { title: 'Another residency' }
+    ]);
 });
 
 test('caps the roster and strips punctuation pulled into the bold run', () => {
@@ -159,9 +173,17 @@ test('flags listing paragraphs, and flags exactly the ones the roster is built f
     const blocks = parseArticleBody(`
         <p>Opening prose with a <a href="https://example.com/none">link</a> and no deadline.</p>
         <p><a href="https://example.com/a">Award A</a>. Deadline is <strong>August 15</strong>.</p>
+        <p><a href="https://example.com/b">Award B</a> has two programs. <a href="https://example.com/b">Learn more</a>. Deadlines vary.</p>
+        <p><a href="https://example.com/c">Award C</a> hosts exhibitions. Deadlines vary depending on exhibition.</p>
+        <p>See our <a href="https://example.com/overview">overview</a>. Deadlines vary.</p>
         <p>Closing prose with a <strong>bolded</strong> word and no link.</p>
     `);
-    assert.deepEqual(blocks.map((block) => Boolean(block.listing)), [false, true, false]);
+    assert.deepEqual(blocks.map((block) => Boolean(block.listing)), [false, true, true, true, false, false]);
+    assert.deepEqual(extractOpportunities(blocks), [
+        { title: 'Award A', deadline: 'August 15' },
+        { title: 'Award B', deadline: 'Deadlines vary' },
+        { title: 'Award C', deadline: 'Deadlines vary' }
+    ]);
 
     // The article's outlines and the home page's roster must never disagree.
     const [article] = parseFeaturedFeed(feedXml);

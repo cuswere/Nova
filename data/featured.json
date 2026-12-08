@@ -13,6 +13,10 @@
       {
         "title": "The National Museum of Modern and Contemporary Art Korea Residency",
         "deadline": "December 31"
+      },
+      {
+        "title": "The NARS International Artist Residency",
+        "deadline": "Deadlines vary"
       }
     ],
     "blocks": [
@@ -102,7 +106,8 @@
           {
             "text": ". Deadlines vary."
           }
-        ]
+        ],
+        "listing": true
       },
       {
         "type": "p",
@@ -155,6 +160,9 @@
       {
         "title": "A4 Residency Art Center",
         "deadline": "December 31"
+      },
+      {
+        "title": "Moulin/Belle’s 2026 residency"
       },
       {
         "title": "A Wrinkle in Thyme Farm",
@@ -214,7 +222,8 @@
           {
             "text": "."
           }
-        ]
+        ],
+        "listing": true
       },
       {
         "type": "p",
@@ -298,6 +307,10 @@
       {
         "title": "The Abbey Foundation",
         "deadline": "December 1"
+      },
+      {
+        "title": "The City of West Hollywood Arts Division",
+        "deadline": "Deadlines vary"
       }
     ],
     "blocks": [
@@ -383,7 +396,8 @@
           {
             "text": ". Deadlines vary."
           }
-        ]
+        ],
+        "listing": true
       },
       {
         "type": "p",
@@ -1034,6 +1048,10 @@
     "author": "Brainard Carey",
     "opportunities": [
       {
+        "title": "Orange County Arts & Cultural Affairs",
+        "deadline": "Deadlines vary"
+      },
+      {
         "title": "Mount Allison University",
         "deadline": "October 7"
       },
@@ -1068,7 +1086,8 @@
           {
             "text": ". Deadlines vary."
           }
-        ]
+        ],
+        "listing": true
       },
       {
         "type": "p",
@@ -1173,6 +1192,10 @@
     "author": "Brainard Carey",
     "opportunities": [
       {
+        "title": "Rose City Art Gallery",
+        "deadline": "Deadlines vary"
+      },
+      {
         "title": "Camargo Fellowship",
         "deadline": "September 30"
       },
@@ -1207,7 +1230,8 @@
           {
             "text": ". Deadlines vary depending on exhibition."
           }
-        ]
+        ],
+        "listing": true
       },
       {
         "type": "p",

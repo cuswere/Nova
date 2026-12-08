@@ -1,10 +1,17 @@
 import * as cheerio from 'cheerio';
 import { cleanText } from '../opportunity-pipeline/http.js';
+import { normalizeDeadline } from '../opportunity-pipeline/normalize.js';
 
 export const FEED_URL = 'https://blog.praxiscenterforaesthetics.com/feed/';
 export const FEATURED_TAG = 'praxisnova';
 // How many opportunities the home-page preview lists out of one article.
 const MAX_OPPORTUNITIES = 3;
+const PRAXIS_DOMAINS = [
+    'praxisartcenter.com',
+    'praxiscenterforaesthetics.com',
+    'praxiscenterforaestheticstudies.com',
+    'praxisnova.org'
+];
 
 /* WordPress emits the post body as a small, stable set of tags. Anything outside
    this map degrades to a paragraph rather than vanishing, so a future heading or
@@ -146,24 +153,42 @@ function slugFromLink(link) {
     }
 }
 
-/* These posts follow one shape: a paragraph per opportunity, opening with a link
-   carrying the name and closing with the deadline in bold. A paragraph missing
-   either of those is the article's own prose, not a listing — which is what keeps
-   the closing Praxis Center paragraph out of the roster.
+function isExternalLink(href) {
+    const url = safeHref(href);
+    if (!url) return false;
+    const host = new URL(url).hostname.replace(/\.$/, '');
+    return !PRAXIS_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+}
 
-   The one definition of "this paragraph is a listing": the home-page roster and
-   the article page's outlining both read it, so the two can't drift apart. */
+function readBoldDeadline(spans) {
+    for (const span of spans) {
+        if (!span.bold || span.href) continue;
+        const label = span.text.trim().replace(/^[.,;:]+|[.,;:]+$/g, '').trim();
+        // A leap year lets us validate month-and-day labels without assigning a year to them.
+        if (normalizeDeadline(label) || normalizeDeadline(`${label}, 2000`)) return label;
+    }
+    return '';
+}
+
+/* The opening link identifies a listing even when the post leaves dates to the
+   organizer. Listings with a bold deadline can also introduce the title mid-paragraph. */
 export function readListing(block) {
     if (block.type !== 'p') return null;
     const named = block.spans.find((span) => span.href);
-    const dated = block.spans.find((span) => span.bold);
-    if (!named || !dated) return null;
+    const title = named?.text.trim();
+    if (!title || !isExternalLink(named.href)) return null;
 
-    const title = named.text.trim();
-    // The bold run is the date alone, but the sentence around it sometimes
-    // pulls its punctuation inside.
-    const deadline = dated.text.trim().replace(/^[.,;:]+|[.,;:]+$/g, '').trim();
-    return title && deadline ? { title, deadline } : null;
+    const opensWithTitle = named === block.spans[0];
+    if (opensWithTitle) {
+        const text = block.spans.map((span) => span.text).join('').trim();
+        if (/(?:^|[.!?]\s+)(?:deadlines vary|deadline varies)(?: depending on [^.!?]+)?[.!?]?$/i.test(text)) {
+            return { title, deadline: 'Deadlines vary' };
+        }
+    }
+
+    const deadline = readBoldDeadline(block.spans);
+    if (deadline) return { title, deadline };
+    return opensWithTitle ? { title } : null;
 }
 
 export function extractOpportunities(blocks, { limit = MAX_OPPORTUNITIES } = {}) {

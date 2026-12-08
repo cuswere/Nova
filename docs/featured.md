@@ -23,9 +23,9 @@ blog RSS -> parse to blocks -> data/featured.json -> site
 
 ## Data shape
 
-A paragraph that *is* a listing also carries `listing: true`, which the article page renders as `class="article-listing"` so it can be outlined. Both that flag and the `opportunities` roster below come from one function — `readListing` in `featured-pipeline/feed.js` — so the paragraphs the article outlines are always exactly the ones the home page lists. A test asserts the two agree.
+A listing paragraph carries `listing: true`, which gives it the `article-listing` class on the article page. The same `readListing` function in `featured-pipeline/feed.js` selects entries for the home-page roster.
 
-Each record also carries `opportunities`: up to three `{ title, deadline }` pairs, which is what the home-page preview lists under the title. They come from the shape these posts always take — one paragraph per opportunity, opening with a link carrying the name and closing with the deadline in bold. A paragraph missing either is the article's own prose and is skipped, which is what keeps the closing Praxis Center paragraph out of the roster. If a post ever breaks that shape the list comes back empty rather than wrong.
+Each record also carries `opportunities`, up to three `{ title, deadline? }` entries for the home-page preview. An opening title linked to an external site qualifies even when the post leaves dates to the organizer. A bold deadline also lets a listing introduce the external title link later in the paragraph. The preview shows the stated deadline or `Deadlines vary` when the post explicitly says so, and omits the deadline field when none is given.
 
 A block is `{ type, spans }` for `p`, `h2`, `h3`, and `blockquote`; `{ type: 'ul' | 'ol', items }` where each item is a span list; `{ type: 'img', src, alt }`; or `{ type: 'hr' }`. A span is `{ text }` plus optional `bold`, `italic`, and `href`. Element types the parser does not recognise degrade to paragraphs rather than disappearing, so a new tag in the feed costs formatting, never content. Only `http:` and `https:` links survive — checked when the JSON is written and again when the DOM is built.
 

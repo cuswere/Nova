@@ -1,7 +1,7 @@
 /* Shared by the home-page preview and the article page. The JSON it reads is
    written by sync-featured.js from the Praxis blog feed; see docs/featured.md. */
 
-const FEATURED_DATA = 'data/featured.json?v=a68ed192';
+const FEATURED_DATA = 'data/featured.json?v=be6b5125';
 const FEATURED_REQUEST_TIMEOUT_MS = 8000;
 const FEATURED_REQUEST_ATTEMPTS = 2;
 
@@ -77,10 +77,7 @@ function spanNode(span) {
     if (span.href && isWebUrl(span.href)) {
         const link = document.createElement('a');
         link.href = span.href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        // Routes the hop off the site through the shared confirm dialog.
-        link.dataset.confirmExit = '';
+        link.rel = 'noreferrer';
         link.append(node);
         node = link;
     }
@@ -153,15 +150,8 @@ function spanNodes(spans) {
         const node = spanNode(span);
         const next = queue[index + 1];
         const isLink = node.tagName === 'A';
-        /* Two reasons, and every link needs one of them. A listing's links are
-           inline-blocks, sized to the width available rather than to their own
-           longest line, so a line may break between one and whatever follows and
-           strand the sentence's full stop by itself. Prose links are inline and
-           cannot do that — but their hover outline is drawn 2px outside the box,
-           and the stop after a link starts at the box's very edge, so the outline
-           lands on top of it. Punctuation held inside the anchor answers both: it
-           cannot be left behind, and it sits inside the outline rather than under
-           it. */
+        /* Bind punctuation to the preceding link or bold run. A wrapped listing
+           link can fill its line and leave a full stop stranded on the next one. */
         const glue = (span.bold || isLink) && next && next.text && !next.href
             ? (next.text.match(TRAILING_PUNCTUATION) || [''])[0]
             : '';
@@ -171,12 +161,9 @@ function spanNodes(spans) {
             continue;
         }
 
-        /* Inside the anchor rather than beside it: a listing link's box spans the
-           whole column, so the only line with room left is the link's own last one,
-           and a prose link's outline is drawn outside a box the stop would then be
-           sitting under. .link-tail is what keeps it from reading, or behaving, as
-           part of the link. A deadline is short enough to sit next to its stop and
-           carries no outline, so that one stays a plain nowrap pair. */
+        /* Put the stop inside the anchor so it shares the last word's line.
+           .link-tail keeps it clear of the underline. Bold runs and their stops
+           can share a plain nowrap pair. */
         if (isLink) {
             appendTail(node, glue);
             nodes.push(node);

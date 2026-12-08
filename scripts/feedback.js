@@ -1,4 +1,4 @@
-import { initSharedPage } from './shared.js?v=dffa967b';
+import { initSharedPage } from './shared.js?v=c1e0f9a4';
 
 const FORM_ACTION = 'https://script.google.com/macros/s/AKfycbzlRGwFvvOxhwLVMfcbah_PhqAkTENbD6A2MEzTpojI7HdRhT4HRa4FPnbIcHa9adY/exec';
 const PENDING_MS = 800;

@@ -1,4 +1,4 @@
-import { initSharedPage } from './shared.js?v=dffa967b';
+import { initSharedPage } from './shared.js?v=c1e0f9a4';
 
 // Matches the mobile breakpoint the stylesheet switches on (max-width: 700px);
 // a full 50-card page is a lot of scrolling once cards stack to one column.
@@ -527,24 +527,33 @@ function setupPagination() {
 const CONNECTOR_X = 75;
 const CONNECTOR_CLEARANCE = 12;
 
-/* The connector runs up the title at a fixed column and is hidden wherever the
-   title's own background covers it, so it reads as meeting whichever line it
-   first disappears behind. When that column lands within a hair of a line's
-   right edge the meeting looks like a miss instead — the line grazes the corner
-   and carries on past it. Pull the column a clear 12px inside that edge so it
-   plainly terminates on the line, or if the line is too short to take it, push
-   12px clear so it plainly passes and meets the next one up. Re-checking after
-   each nudge catches the case where the new column grazes a different line. */
-function connectorOffset(lines, linkLeft) {
-    let x = CONNECTOR_X;
-    for (let pass = 0; pass < lines.length; pass += 1) {
-        const edges = lines.map((line) => ({ left: line.left - linkLeft - 8, right: line.right - linkLeft + 8 }));
-        const grazed = edges.find((edge) => Math.abs(edge.right - x) < CONNECTOR_CLEARANCE);
-        if (!grazed) break;
-        const inside = grazed.right - CONNECTOR_CLEARANCE;
-        x = inside >= grazed.left + CONNECTOR_CLEARANCE ? inside : grazed.right + CONNECTOR_CLEARANCE;
+function titleBottomEdges(lines, linkRect) {
+    let lowerLine = lines.at(-1);
+    if (!lowerLine) return [];
+
+    const offset = 'var(--title-outline-offset)';
+    const outset = 'var(--title-outline-outset)';
+    const bottom = element('span', 'link-bottom-edge');
+    bottom.style.left = `calc(${lowerLine.left - linkRect.left}px - ${outset})`;
+    bottom.style.top = `calc(${lowerLine.bottom - linkRect.top}px + ${offset})`;
+    bottom.style.width = `calc(${lowerLine.right - lowerLine.left}px + 2 * ${outset})`;
+
+    const edges = [bottom];
+    // The lower lines cover any upper edge that does not extend farther right.
+    // Each exposed edge turns down into the next visible stroke.
+    for (let index = lines.length - 2; index >= 0; index -= 1) {
+        const line = lines[index];
+        if (line.right <= lowerLine.right) continue;
+
+        const step = element('span', 'link-bottom-edge is-step');
+        step.style.left = `calc(${lowerLine.right - linkRect.left}px + ${offset})`;
+        step.style.top = `calc(${line.bottom - linkRect.top}px + ${offset})`;
+        step.style.width = `calc(${line.right - lowerLine.right}px + var(--stroke))`;
+        step.style.height = `calc(${lowerLine.bottom - line.bottom}px + var(--stroke))`;
+        edges.push(step);
+        lowerLine = line;
     }
-    return Math.max(x, 0);
+    return edges;
 }
 
 function drawTitleBackground(link) {
@@ -552,11 +561,10 @@ function drawTitleBackground(link) {
     const layer = link.querySelector('.link-line-backgrounds');
     if (!content || !layer) return;
 
-    const range = document.createRange();
-    range.selectNodeContents(content);
     const linkRect = link.getBoundingClientRect();
+    // Nested spans can split an inline line into several boxes with the same top.
     const lines = [];
-    for (const rect of range.getClientRects()) {
+    for (const rect of content.getClientRects()) {
         if (!rect.width || !rect.height) continue;
         const line = lines.find((candidate) => Math.abs(candidate.top - rect.top) < 1);
         if (line) {
@@ -568,19 +576,29 @@ function drawTitleBackground(link) {
             lines.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom });
         }
     }
+    const outset = 'var(--title-outline-outset)';
 
-    layer.replaceChildren(...lines.map((line) => {
+    const backgrounds = lines.map((line) => {
         const background = element('span', 'link-line-background');
-        background.style.left = `${line.left - linkRect.left - 8}px`;
-        background.style.top = `${line.top - linkRect.top - 8}px`;
-        background.style.width = `${line.right - line.left + 16}px`;
-        background.style.height = `${line.bottom - line.top + 16}px`;
+        background.style.left = `calc(${line.left - linkRect.left}px - ${outset})`;
+        background.style.top = `calc(${line.top - linkRect.top}px - ${outset})`;
+        background.style.width = `calc(${line.right - line.left}px + 2 * ${outset})`;
+        background.style.height = `calc(${line.bottom - line.top}px + 2 * ${outset})`;
         return background;
-    }));
+    });
+    layer.replaceChildren(...backgrounds, ...titleBottomEdges(lines, linkRect));
     link.classList.toggle('line-background-ready', Boolean(lines.length));
 
     const title = link.closest('.opportunity-title');
-    if (title && lines.length) title.style.setProperty('--connector-x', `${connectorOffset(lines, linkRect.left)}px`);
+    const lastLine = lines.at(-1);
+    if (!title || !lastLine) return;
+
+    const titleRect = title.getBoundingClientRect();
+    const left = lastLine.left - titleRect.left;
+    const right = lastLine.right - titleRect.left;
+    const x = Math.max(left, Math.min(CONNECTOR_X, right - CONNECTOR_CLEARANCE));
+    title.style.setProperty('--connector-x', `${x}px`);
+    title.style.setProperty('--connector-top', `calc(${lastLine.bottom - titleRect.top}px + var(--title-outline-offset))`);
 }
 
 function scheduleTitleBackgrounds(container) {

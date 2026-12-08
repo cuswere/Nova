@@ -20,6 +20,8 @@
        (floored), box-shadows (fractional), and underlines (rounded) land on the
        same thickness. */
     --stroke: 2px;
+    --stepped-motion: 400ms steps(6, jump-start);
+    --stepped-motion-half: 200ms steps(3, jump-start);
     /* The bevel ramp, mixed out of the surface it is drawn on rather than written
        as fixed greys. A chamfer only reads as bevelled material while its face sits
        between the highlight and the shadow, so the four steps have to move whenever
@@ -174,13 +176,13 @@ button { cursor: pointer; }
 .form-submit { user-select: none; -webkit-user-select: none; }
 
 /* Page-change signal: the page fades up from half opacity while a soft-edged veil
-   descends it, at an even linear pace. The mask is a gradient three times the page's height,
+   descends it. The mask is a gradient three times the page's height,
    slid from its clear end to its solid end. Nothing is painted over the content, so
    there is no overlay to tear down — and nothing to leave behind if the script never
    runs. The mask lives only in the keyframes and backwards (not both) drops it the
    moment the fade ends; left in place it would clip popups that draw outside the
    wrapper, and hold a stacking context on it for no reason. */
-.screen-refresh { animation: screen-refresh-in 400ms steps(3, jump-start) backwards; }
+.screen-refresh { animation: screen-refresh-in var(--stepped-motion-half) backwards; }
 @keyframes screen-refresh-in {
     from { opacity: 0.5; -webkit-mask-image: linear-gradient(#000 20%, transparent 80%); mask-image: linear-gradient(#000 20%, transparent 80%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-position: 0 100%; mask-position: 0 100%; }
     to { opacity: 1; -webkit-mask-image: linear-gradient(#000 20%, transparent 80%); mask-image: linear-gradient(#000 20%, transparent 80%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-position: 0 0; mask-position: 0 0; }
@@ -720,28 +722,32 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 .opportunity-main-column, .opportunity-details-column { display: flex; flex-direction: column; gap: 8px; min-width: 0; align-self: start; }
 .opportunity-main-column {  gap: 16px; margin-bottom: 8px; align-items: flex-start; }
 .opportunity-details-column { align-items: stretch; }
-/* Connects the deadline token up to the title. Anchoring the line to the title
-   rather than the deadline lets it span the title's full height whatever the
-   wrap, so a short last line can't leave it hanging in the gap; the -16px
-   bottom is the main column's gap, landing it exactly on the deadline's top
-   border. position: relative without a z-index keeps this a plain containing
-   block, so the line still paints under the link (z-index: 1) below.
-   --connector-x is nudged by drawTitleBackground when the default column would
-   graze the end of a wrapped line; see connectorOffset there. */
-.opportunity-title { position: relative; }
-.opportunity-title::after {content: "";position: absolute;left: var(--connector-x, 75px);top: 4px;bottom: -16px;width: 0;border-left: 1px solid var(--blue-bright);}
+/* The connector starts at the last line's bottom stroke. The -16px bottom
+   spans the main column's gap to the deadline outline. */
+.opportunity-title {
+    --title-outline-offset: 6px;
+    --title-outline-outset: calc(var(--title-outline-offset) + var(--stroke));
+    position: relative;
+}
+.opportunity-title::after {content: "";position: absolute;left: var(--connector-x, 75px);top: var(--connector-top, 4px);bottom: -16px;width: var(--stroke);background: var(--blue-bright);pointer-events: none;}
 /* z-index raises the title above the deadline connector line (see
    .opportunity-title::after), which would otherwise paint over it by DOM order. The
    isolation here already makes the link an atomic stacking context — it exists
    to contain .link-line-backgrounds' z-index: -1 — so the whole title subtree
    lifts as one unit, and 1 still sits well below the popups' 40. */
-.opportunity-card a {font-size: 18px;font-weight: 600;position: relative;isolation: isolate;z-index: 1;display: inline-block;min-width: 0;max-width: 100%;padding: 8px;background: var(--white);color: var(--blue-bright);text-decoration: underline;text-decoration-thickness: var(--stroke);text-underline-offset: 2px;vertical-align: top;}
-.link-text { display: inline; }
+.opportunity-card a {font-size: 18px;font-weight: 600;position: relative;isolation: isolate;z-index: 1;display: inline-block;min-width: 0;max-width: 100%;padding: 8px;background: var(--white);color: var(--blue-bright);text-decoration: none;vertical-align: top;}
+.link-text { display: inline; text-decoration-thickness: var(--stroke); text-underline-offset: 2px; }
 .link-line-backgrounds { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 /* The card's own white: invisible as a fill, but it still hides the connector behind the words. */
 .link-line-background {position: absolute;display: block;background: var(--white);pointer-events: auto;}
+.link-bottom-edge {
+    position: absolute;
+    pointer-events: none;
+    border-top: var(--stroke) solid var(--title-bottom-color, var(--blue-bright));
+}
+.link-bottom-edge.is-step { border-left: var(--stroke) solid var(--title-bottom-color, var(--blue-bright)); }
 .opportunity-card a.line-background-ready {background: transparent;pointer-events: none;}
-.opportunity-card a.line-background-ready .link-text {pointer-events: auto;/* color: var(--ink); */text-decoration: underline;text-decoration-thickness: var(--stroke);}
+.opportunity-card a.line-background-ready .link-text { pointer-events: auto; }
 .opportunity-card a .link-text svg { fill: none; stroke: currentColor; }
 /* The icon is drawn in a 20-unit box shown at 14px, so its strokes would land at
    1.4px. Non-scaling strokes stay pinned to the site's snapped 2px line weight. */
@@ -749,15 +755,15 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 .opportunity-card a:not(.line-background-ready) .link-text, .opportunity-card .link-text {outline: 0px solid var(--blue);outline-offset: 7px;}
 /* .is-touched is the deliberate-tap half of hover: same look, but driven by a
    real press on this element rather than by a synthetic cursor left behind. */
-.opportunity-card a.is-touched .link-text { text-decoration-thickness: var(--stroke); outline: var(--stroke) solid var(--blue-bright); outline-offset: 6px; }
+.opportunity-card a.is-touched .link-text { text-decoration-line: underline; outline: var(--stroke) solid var(--blue-bright); outline-offset: var(--title-outline-offset); }
 .opportunity-card a.is-touched:not(.line-background-ready) { color: var(--blue-bright); background: var(--field); }
-.opportunity-card a.is-touched.line-background-ready { color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
+.opportunity-card a.is-touched.line-background-ready { --title-bottom-color: transparent; color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
 .opportunity-card a.is-touched.line-background-ready .link-line-background { background: var(--field); }
 @media (hover: hover) {
     .opportunity-card a:not(.line-background-ready):hover .link-text,
-    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-text { text-decoration-thickness: var(--stroke); outline: var(--stroke) solid var(--blue-bright); outline-offset: 6px; }
+    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-text { text-decoration-line: underline; outline: var(--stroke) solid var(--blue-bright); outline-offset: var(--title-outline-offset); }
     .opportunity-card a:not(.line-background-ready):hover { color: var(--blue-bright); background: var(--field); }
-    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) { color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
+    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) { --title-bottom-color: transparent; color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
     .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-line-background {background: var(--white);}
 }
 
@@ -830,9 +836,8 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    happen to be touching, so the thumb goes borderless entirely rather than
    doubling into a 2px line wherever it does touch. */
 .details-popup-content::-webkit-scrollbar-track { background: transparent; }
-/* Inked rather than the white the rest of the site uses: this thumb floats on
-   the popup's own white fill, where the default one is invisible. */
-.details-popup-content::-webkit-scrollbar-thumb {background: var(--field);border: none;}
+/* Use ink so the thumb is visible on gray and amber popup fills. */
+.details-popup-content::-webkit-scrollbar-thumb {background: var(--ink);border: none;}
 /* Only the glyphs themselves take the text caret; the padding and the box
    around them stay a plain pointer. */
 .details-popup-text { cursor: text; }
@@ -902,7 +907,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
     letter-spacing: 0;
     font-size: 14px;
     color: var(--blue-bright);
-    outline: 1px solid var(--blue-bright);
+    outline: var(--stroke) solid var(--blue-bright);
     /* border-right: 2px solid var(--blue-bright); */
     font-weight: bold;
     /* border-bottom: 2px solid var(--blue-bright); */
@@ -921,18 +926,21 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    from a menu wears. The × inherits this colour. */
 .search-filter { background: var(--green); }
 .remove-filter-btn { position: relative; flex: 0 0 15px; width: 15px; height: 15px; padding: 0; border: 0; color: inherit; background: transparent; font-size: 0; }
-/* Clean crossed 1.5px bars in ::before (keeping ::after free for touch hit
-   areas), so the × stays sharp and readable across platforms without looking chunky. */
+/* Draw the crossed bars in ::before so ::after stays free for touch hit areas. */
 .remove-filter-btn::before, .search-clear::before {
+    --x-half-width: 0.75px;
+    --x-start: calc(50% - var(--x-half-width));
+    --x-end: calc(50% + var(--x-half-width));
     content: "";
     position: absolute;
     width: 9px;
     height: 9px;
     background:
-        linear-gradient(45deg, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px), currentColor calc(50% + 0.75px), transparent calc(50% + 0.75px)),
-        linear-gradient(-45deg, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px), currentColor calc(50% + 0.75px), transparent calc(50% + 0.75px));
+        linear-gradient(45deg, transparent var(--x-start), currentColor var(--x-start) var(--x-end), transparent var(--x-end)),
+        linear-gradient(-45deg, transparent var(--x-start), currentColor var(--x-start) var(--x-end), transparent var(--x-end));
 }
-.remove-filter-btn::before { top: 3px; left: 3px; }
+/* Half the site's snapped stroke gives a nominal 1px bar and at least one device pixel. */
+.remove-filter-btn::before { --x-half-width: calc(var(--stroke) / 4); top: 3px; left: 3px; }
 /* No touch state: .is-touched lands PRESS_DELAY_MS after a finger settles, and the
    chip is removed on the pointerdown well before that, so it could only ever paint
    on something already gone. The mouse keeps its hover, which happens before the
@@ -1005,7 +1013,6 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 /* Feedback */
 .feedback { padding: 3px; background: var(--face); box-shadow: var(--raise); }
 .feedback-form { display: flex; flex-direction: column; align-items: flex-start; padding: 20px; background: var(--field); box-shadow: var(--sink); }
-.feedback-intro { width: 100%; margin: 0 0 17px; padding-bottom: 11px; border-bottom: 1px solid var(--ink); font-size: 14px; font-weight: 600; }
 .feedback-form .form-row { width: min(100%, 660px); display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .feedback-form label { font-size: 12px; font-weight: 600; }
 .form-input, .form-textarea { width: 100%; padding: 7px; color: var(--ink); background: #fff; border: 0; border-radius: 0; box-shadow: var(--sink); outline: 0; }
@@ -1061,13 +1068,45 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 
 /* Article page. A reading copy of a Praxis blog post, so the column is measured
    for prose rather than filling the wrapper. */
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Inter Variable";
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("fonts/inter-latin-ext-wght-italic.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Inter Variable";
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("fonts/inter-latin-wght-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* position: relative so the wrap connectors, which are absolutely placed from
    measured rects, resolve against this padding box. */
 /* position: relative so the wrap connectors, which are absolutely placed from
    measured rects, resolve against this padding box. */
 /* The side padding grows to hold the text to a ~75-character measure on wide
    screens, so the sheet still fills the frame and the scrollbar stays at its edge. */
-.article { --measure: 720px; position: relative; margin: 0 auto; padding: 16px max(clamp(16px, 4vw, 32px), calc((100% - var(--measure)) / 2)) 0; background: var(--white); color: var(--ink); }
+.article { --measure: 720px; position: relative; margin: 0 auto; padding: 16px max(clamp(16px, 4vw, 32px), calc((100% - var(--measure)) / 2)) 0; background: var(--white); color: var(--ink); font-family: "Inter Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 /* Holds a boxed run and the punctuation after it on one line; applied by
    spanNodes, which is where the reasoning lives. */
 .nowrap { white-space: nowrap; }
@@ -1099,8 +1138,8 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    show a dead track. scrollbar-gutter still reserves the width either way, so
    nothing reflows when a longer article brings the bar back. */
 .page-article .article { isolation: isolate; flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; scrollbar-color: var(--green) transparent; }
-.article-title {margin: 0 0 4px;font-family: var(--mono);font-size: clamp(26px, 4.5vw, 38px);font-weight: 600;line-height: 1.05;color: var(--white);background: var(--green);padding: 2px 8px;}
-.article-byline { margin: 0 0 20px; font-family: var(--mono); font-size: 13px; letter-spacing: .03em; }
+.article-title {margin: 0 0 4px;font-size: clamp(26px, 4.5vw, 38px);font-weight: 600;line-height: 1.05;color: var(--white);background: var(--green);padding: 2px 8px;}
+.article-byline { margin: 0 0 20px; font-size: 13px; letter-spacing: .03em; }
 /* 2.5 rather than a prose 1.5–1.75: the links carry a 6px-padded box standing
    31px tall, so a tighter line leaves consecutive lines' boxes overlapping and
    closes the channel the wrap connector routes through. Below about 2.4 the
@@ -1128,7 +1167,7 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
     outline-offset: 12px;
     line-height: 2.2;
     }
-.article h2, .article h3 { margin: 26px 0 10px; font-family: var(--mono); font-weight: 600; line-height: 1.15; }
+.article h2, .article h3 { margin: 26px 0 10px; font-weight: 600; line-height: 1.15; }
 .article h2 { font-size: 21px; }
 .article h3 { font-size: 17px; }
 /* A link or a date that wraps is one inline box split in two, and by default the
@@ -1138,17 +1177,27 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    WebKit, which is what the phones run. */
 .article strong, .article a { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .article strong { border: var(--stroke) solid var(--white); outline-offset: 0px; padding: 0 6px; display: inline-block; line-height: 20px; border-top: 0; border-left: 0; }
-.article-listing strong { border-color: var(--blue-bright); color: var(--blue-bright); background: var(--listing-field); }
+.article-listing strong { border-color: currentColor; color: var(--ink); background: var(--listing-field); }
 .article blockquote { margin: 0 0 15px; padding-left: 14px; border-left: var(--stroke) solid var(--blue-bright); font-size: 15px; line-height: 1.5; }
 .article-list { margin: 0 0 15px; padding-left: 22px; }
 .article-list li { margin-bottom: 6px; }
 .article hr { margin: 24px 0; border: 0; border-top: 1px solid var(--ink); }
 .article-image { display: block; max-width: 100%; height: auto; margin: 0 0 15px; }
-.article a { color: var(--blue-bright); font-weight: bold; text-decoration: underline; text-decoration-thickness: var(--stroke); text-underline-offset: 3px; text-decoration-skip-ink: none; padding: 1px 2px; line-height: 17px; display: inline-block; }
+.article a {
+    color: var(--blue-bright);
+    font-weight: bold;
+    text-decoration: underline;
+    text-decoration-thickness: var(--stroke);
+    text-underline-offset: 4px;
+    text-decoration-skip-ink: auto;
+    padding: 1px 2px;
+    line-height: 1.4;
+    display: inline-block;
+}
 /* Prose links go back to being inline. An inline-block is sized to the width
    available rather than to its own longest line, so a wrapped one fills the
    column whatever it holds and pushes the punctuation after it onto a line of its
-   own. Only a listing needs the atomic box — its 17px lines are the point there,
+   own. Only a listing needs the atomic box for its tighter line spacing,
    and it pays for them by carrying its own stop inside (see .link-tail). Matched
    by parent rather than as :not(.article-listing a), since every anchor the
    renderer builds is a direct child of its paragraph, list item or heading.
@@ -1159,23 +1208,53 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
    hold it; see spanNodes. inline-block is load-bearing twice over: text-decoration
    does not propagate into an atomic inline, which is what keeps the stop out of
    the underline, and it can't be declared inline without the underline coming
-   back. Ink rather than link colour, and untouchable, so only the words are the
-   link. */
+   back. The stop uses ink at rest. */
 .article a .link-tail { display: inline-block; color: var(--ink); text-decoration: none; pointer-events: none; }
 /* Hook for the opportunity's own name and website, the listing's first link.
    :first-of-type is not a guess at which link that is: readListing takes the
    paragraph's first href span, and a link is always a direct child of the <p>,
-   so the two select the same element. Empty on purpose — it only overrides what
-   is put in it. */
-.article .article-listing a:first-of-type {background: var(--green);color: var(--white);/* box-shadow: 0 0 4px 2px var(--green); */padding: 6px}
+   so the two select the same element. */
+.article .article-listing a:first-of-type { background: var(--white); color: var(--green); padding: 6px; }
+.article .article-listing a:first-of-type:not(:focus-visible) {
+    --title-outline-offset: 0px;
+    outline: var(--stroke) solid var(--green);
+    outline-offset: var(--title-outline-offset);
+    box-shadow: 0 0 0 var(--title-outline-offset) var(--white);
+}
+.article .article-listing a:first-of-type .link-tail { color: inherit; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .article a:not(:hover, :focus-visible) {
+        --article-link-motion: var(--stepped-motion-half);
+        transition:
+            background-color var(--article-link-motion),
+            color var(--article-link-motion),
+            outline-color var(--article-link-motion),
+            box-shadow var(--article-link-motion),
+            text-decoration-color var(--article-link-motion);
+    }
+    .article .article-listing a:first-of-type { --article-link-motion: var(--stepped-motion); }
+}
 @media (hover: hover) {
-    .article a:hover { color: var(--ink); }
-    .article .article-listing a:hover { color: var(--ink); }
-    .article .article-listing a:first-of-type:hover { color: var(--white); outline: var(--stroke) solid var(--green); outline-offset: 4px; }
+    .article a:hover :is(strong, .link-tail) { color: inherit; }
+    .article a:hover strong { background: transparent; border-color: currentColor; }
+    .article a:not(.article-listing a:first-of-type):hover {
+        background: var(--blue-bright);
+        box-shadow: 0 var(--stroke) 0 var(--blue-bright);
+        color: var(--listing-field, var(--white));
+        text-decoration-color: transparent;
+    }
+    .article .article-listing a:first-of-type:hover {
+        background: var(--green);
+        color: var(--white);
+    }
+    .article .article-listing a:first-of-type:hover:not(:focus-visible) {
+        outline-color: transparent;
+        box-shadow: 0 0 0 var(--title-outline-offset) transparent;
+    }
 }
 .article a.is-touched { text-decoration-thickness: var(--stroke); }
 .article a.is-pressing, .article a.is-navigating { color: var(--blue-bright); outline-color: var(--blue-bright); }
-.article-source { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--blue-bright); font-family: var(--mono); font-size: 13px; }
+.article-source { margin: 28px 0 0; padding-top: 14px; font-size: 13px; }
 /* Trailing margin at the end of a scroll container is dead space you can still
    scroll to. The last element's bottom margin goes, leaving the article's own
    padding as the only gutter under the text. */
@@ -1256,12 +1335,6 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 }
 
 
-.article .article-listing a:first-of-type {}
-
-.article .article-listing a:first-of-type .link-tail {
-    color: var(--white);
-}
-
 /* Compact home layout. */
 html.home-compact {
     --t: 20px;
@@ -1303,9 +1376,14 @@ html.home-compact :is(.option-btn-opportunities, .option-btn-opportunities *) {f
     html.home-compact .home-wordmark { margin-bottom: 8px; }
 }
 html.home-compact .featured-list { gap: var(--t); margin-top: calc(var(--t) / 2); }
-html.home-compact .featured-item { --featured-item-padding: 8px; padding: var(--featured-item-padding); gap: calc(var(--t) / 4); }
+html.home-compact .featured-item {
+    --featured-item-padding: 8px;
+    --featured-rule-extension: var(--featured-item-padding);
+    padding: var(--featured-item-padding);
+    gap: calc(var(--t) / 4);
+}
 html.home-compact :is(.featured-line, .featured-opportunities, .featured-status) { line-height: 1.5; }
-html.home-compact .featured-opportunities {gap: 4px;margin-left: var(--stroke);padding-left: calc(var(--t) * .75);/* border-left: var(--stroke) solid currentColor; */}
+html.home-compact .featured-opportunities {gap: 8px;margin-left: var(--stroke);padding-left: calc(var(--t) * .75);/* border-left: var(--stroke) solid currentColor; */}
 /* Dates boxed in the line width, as on the cards, so they part from names and titles. */
 html.home-compact :is(.featured-opportunity-deadline, .featured-date) { display: inline-block; padding: 0 4px; border: var(--stroke) solid currentColor; line-height: 1.125; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 html.home-compact .featured-line { display: flex; align-items: baseline; min-width: 0; }
@@ -1327,22 +1405,55 @@ html.home-compact .featured-opportunity-name::before {top: 0;/* width: 1px; */}
    across that padding as well as the gap; no delayed DOM measurement is needed. */
 /* Share the date's explicit box height rather than reconstructing it from a
    separate text line box. Overlap its last stroke width so zoom rounding cannot open a seam. */
-html.home-compact .featured-opportunity-name::after { box-sizing: border-box; left: calc(-1 * var(--branch-gap) - var(--stroke)); top: calc(var(--deadline-box-height) - var(--stroke)); bottom: 0; height: auto; width: var(--lower-extender-width, calc(100% + var(--branch-gap) + var(--featured-item-padding) + var(--stroke))); background: none; border-left: var(--stroke) solid currentColor; border-bottom: var(--stroke) solid currentColor; }
+html.home-compact .featured-opportunity-name::after { box-sizing: border-box; left: calc(-1 * var(--branch-gap) - var(--stroke)); top: calc(var(--deadline-box-height) - var(--stroke)); bottom: 0; height: auto; width: var(--lower-extender-width, calc(100% + var(--branch-gap) + var(--featured-rule-extension) + var(--stroke))); background: none; border-left: var(--stroke) solid currentColor; border-bottom: var(--stroke) solid currentColor; }
 /* One width for every box: twelve characters ("SEPTEMBER 30") plus tracking, padding and border,
    with min-width + max-content so an unusually long label still cannot clip through the border. */
 html.home-compact .featured-opportunity-deadline {order: -1;min-width: var(--deadline-box-width);width: max-content;height: var(--deadline-box-height);margin-top: 0;/* border-right: 0; */}
+html.home-compact .featured-opportunities .featured-opportunity-undated { display: block; }
+html.home-compact .featured-opportunity-undated .featured-opportunity-name {
+    display: block;
+    margin-inline-end: calc(-1 * var(--featured-rule-extension));
+    padding-inline: 6px var(--featured-rule-extension);
+    border-left: var(--stroke) solid currentColor;
+    border-bottom: var(--stroke) solid currentColor;
+    line-height: inherit;
+}
+html.home-compact .featured-opportunity-undated .featured-opportunity-name::before,
+html.home-compact .featured-opportunity-undated .featured-opportunity-name::after { display: none; }
 @media (max-width: 700px) {
     html.home-compact .featured-date, html.home-compact .featured-title::after { display: none; }
-    /* Too narrow for a date column beside the names: each name takes the full width
-       and its boxed date sits beneath it. */
-    html.home-compact .featured-opportunities li { container-type: inline-size; display: block; margin-bottom: 0; }
-    html.home-compact .featured-opportunity-name { display: block; line-height: 1.5; }
+    html.home-compact .featured-item { --featured-rule-extension: calc(var(--featured-item-padding) - var(--stroke)); }
+    html.home-compact .featured-opportunities li {
+        grid-template-columns: fit-content(100%) minmax(0, 1fr);
+        gap: 0;
+    }
+    html.home-compact .featured-opportunity-name {
+        display: block;
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding: 0 0 var(--stroke) 6px;
+        border-left: var(--stroke) solid currentColor;
+        line-height: 1.5;
+    }
     html.home-compact .featured-opportunity-name::before,
     html.home-compact .featured-opportunity-name::after { display: none; }
-    html.home-compact .featured-opportunity-deadline { position: relative; display: table; width: var(--deadline-box-width); margin-top: var(--stroke); }
-    html.home-compact .featured-opportunity-deadline::before,
-    html.home-compact .featured-opportunity-deadline::after { content: ''; position: absolute; pointer-events: none; left: 100%; height: var(--stroke); background: currentColor; }
-    html.home-compact .featured-opportunity-deadline::before {top: calc(-1 * var(--stroke));/* width: var(--top-extender-overhang, 4px); */}
-    html.home-compact .featured-opportunity-deadline::after { left: calc(100% - var(--stroke)); bottom: calc(-1 * var(--stroke)); width: var(--lower-extender-width, calc(100cqw - var(--deadline-box-width) + var(--featured-item-padding) + var(--stroke))); }
+    html.home-compact .featured-opportunity-deadline {
+        grid-area: 2 / 1;
+        min-width: min(100%, var(--deadline-box-width));
+        max-width: 100%;
+        height: auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    /* The grid gives the rule only the space left by the actual date width. */
+    html.home-compact .featured-opportunity-leader {
+        display: block;
+        grid-area: 2 / 2;
+        align-self: end;
+        min-width: 0;
+        margin-inline: calc(-1 * var(--stroke)) calc(-1 * var(--featured-rule-extension));
+        border-bottom: var(--stroke) solid currentColor;
+        transform: none;
+    }
     html.home-compact .featured-group { padding: 8px 16px 16px; }
 }

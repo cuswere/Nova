@@ -1,5 +1,5 @@
-import { element, formatShortDate, loadFeatured } from './featured.js?v=924ab087';
-import { initSharedPage } from './shared.js?v=dffa967b';
+import { element, formatShortDate, loadFeatured } from './featured.js?v=0a4d163c';
+import { initSharedPage } from './shared.js?v=c1e0f9a4';
 
 // How many of the archived articles the home page shows; the rest stay in the
 // JSON so their article pages keep resolving.
@@ -118,15 +118,14 @@ function preview(article) {
     if (article.opportunities?.length) {
         const list = element('ul', 'featured-opportunities');
         for (const opportunity of article.opportunities) {
-            const row = element('li');
+            const row = element('li', opportunity.deadline ? '' : 'featured-opportunity-undated');
             row.append(element('span', 'featured-opportunity-name', opportunity.title));
-            // Its own element rather than a pseudo-element: the leader has to be a
-            // flex item to take up the slack between the two, and a ::after inside
-            // the name would only ever stretch within the name.
-            const leader = element('span', 'featured-opportunity-leader');
-            leader.setAttribute('aria-hidden', 'true');
-            row.append(leader);
-            row.append(element('span', 'featured-opportunity-deadline', opportunity.deadline));
+            if (opportunity.deadline) {
+                // The leader fills the available space as a flex item.
+                const leader = element('span', 'featured-opportunity-leader');
+                leader.setAttribute('aria-hidden', 'true');
+                row.append(leader, element('span', 'featured-opportunity-deadline', opportunity.deadline));
+            }
             list.append(row);
         }
         item.append(list);

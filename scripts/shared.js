@@ -22,9 +22,8 @@ function setupFocusSource() {
 }
 /* Confirms before handing the reader off to another site. Driven by the
    data-confirm-exit attribute rather than a URL, so the dialog is reusable and
-   the destination stays declared in the markup — the article page marks up its
-   links the same way. Falls through to a plain link wherever <dialog> is
-   unsupported, or on a page that carries no dialog. */
+   the destination stays declared in the markup. Falls through to a plain link
+   wherever <dialog> is unsupported, or on a page that carries no dialog. */
 function setupExitConfirm() {
     const dialog = document.querySelector('.exit-dialog');
     if (!dialog || typeof dialog.showModal !== 'function') return;
