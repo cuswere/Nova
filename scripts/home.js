@@ -1,5 +1,5 @@
-import { element, formatShortDate, loadFeatured } from './featured.js?v=0a4d163c';
-import { initSharedPage } from './shared.js?v=c1e0f9a4';
+import { element, formatShortDate, loadFeatured } from './featured.js?v=3016dd15';
+import { initSharedPage } from './shared.js?v=8c5031fb';
 
 // How many of the archived articles the home page shows; the rest stay in the
 // JSON so their article pages keep resolving.
