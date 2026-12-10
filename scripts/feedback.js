@@ -1,6 +1,5 @@
 import { initSharedPage } from './shared.js?v=c1e0f9a4';
 
-const FORM_ACTION = 'https://script.google.com/macros/s/AKfycbzlRGwFvvOxhwLVMfcbah_PhqAkTENbD6A2MEzTpojI7HdRhT4HRa4FPnbIcHa9adY/exec';
 const PENDING_MS = 800;
 const THANKS_COUNT = 3;
 const THANKS_STAGGER_MS = 50;
@@ -79,17 +78,16 @@ function setupFeedbackForm() {
     };
 
     const sendFeedback = async (body) => {
-        const response = await fetch(FORM_ACTION, {
+        const response = await fetch(form.action, {
             method: 'POST',
             keepalive: true,
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body
         });
 
         if (!response.ok) throw new Error(`Feedback endpoint returned HTTP ${response.status}`);
 
         const result = await response.json();
-        if (!result.ok) throw new Error(result.error || 'Feedback was not accepted');
+        if (result.ok !== true) throw new Error(result.error || 'Feedback was not accepted');
     };
 
     document.addEventListener('click', (event) => {
@@ -103,7 +101,6 @@ function setupFeedbackForm() {
         event.preventDefault();
         if (submitting) return;
 
-        const name = form.querySelector('#name');
         const messageField = form.querySelector('#suggestion');
         const message = messageField.value.trim();
         if (!message) {
@@ -111,12 +108,8 @@ function setupFeedbackForm() {
             messageField.focus();
             return;
         }
-        if (!FORM_ACTION) {
-            setStatus('Feedback is not connected.', 'error');
-            return;
-        }
-
-        const body = new URLSearchParams({ name: name.value, message });
+        const body = new URLSearchParams(new FormData(form));
+        body.set('feedback', message);
         submitting = true;
         submitButton.disabled = true;
         showLoading();

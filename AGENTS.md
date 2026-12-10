@@ -36,6 +36,8 @@ The scheduled workflow runs `sync-opportunities`, then `publish-data`. New clean
 
 The leading Sheet columns are the public contract. `fees` means application or submission fee only; blank means unknown. `country` means applicant eligibility, not host location. `PUBLISHED_EXTRA_FIELDS` carries fee, award, and eligibility details used by the frontend without changing the leading Sheet-column contract.
 
+`scripts/feedback.js` posts to a Google Apps Script web app. The deployment account sends feedback via MailApp with a quota separate from the Praxis Art Center site's Resend usage. See [docs/feedback.md](docs/feedback.md).
+
 ## Sources
 
 Creative Capital, Creative West, and Hyperallergic are automated. Artwork Archive is collected manually with the browser tool in `tools/`; see `docs/artwork-archive.md`. TransArtists is currently disabled.

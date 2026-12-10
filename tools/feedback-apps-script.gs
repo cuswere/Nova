@@ -1,56 +1,30 @@
-/**
- * Praxis Nova — feedback endpoint.
- *
- * Backs the "Send Feedback" form on feedback.html. Lives in Apps Script, not in
- * this repo's runtime: paste it into the feedback spreadsheet (Extensions →
- * Apps Script), then Deploy → New deployment → Web app, with
- *   Execute as: Me
- *   Who has access: Anyone
- * and put the resulting /exec URL into FORM_ACTION in scripts/feedback.js.
- *
- * The frontend posts url-encoded `name` / `message` fields and reads the JSON
- * result before showing success.
- *
- */
-
-var SHEET_NAME = 'Feedback';
-var HEADERS = ['timestamp', 'name', 'message'];
+const FEEDBACK_RECIPIENT = 'info@praxisartcenter.com';
 
 function doPost(e) {
-  var params = (e && e.parameter) || {};
-  var message = String(params.message || '').trim();
+  const params = (e && e.parameter) || {};
+  if (params['confirm-existence']) return feedbackResponse({ ok: false, error: 'Invalid submission' });
 
-  // A blank message is the only thing worth rejecting — name is optional.
-  if (!message) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: 'empty message' }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+  // Cached forms still send the message field during deployment.
+  const message = String(params.feedback || params.message || '').trim().slice(0, 5000);
+  if (!message) return feedbackResponse({ ok: false, error: 'Empty message' });
 
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  const name = String(params.name || '').trim().slice(0, 200) || 'Anonymous';
   try {
-    getSheet().appendRow([
-      new Date(),
-      String(params.name || '').trim().slice(0, 200),
-      message.slice(0, 5000)
-    ]);
-  } finally {
-    lock.releaseLock();
+    MailApp.sendEmail({
+      to: FEEDBACK_RECIPIENT,
+      subject: 'Praxis Nova feedback',
+      body: `Name: ${name}\n\n${message}`,
+      name: 'Praxis Nova'
+    });
+  } catch (error) {
+    console.error('Nova feedback email failed:', error.message);
+    return feedbackResponse({ ok: false, error: 'Feedback email could not be sent' });
   }
 
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return feedbackResponse({ ok: true });
 }
 
-function getSheet() {
-  var book = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = book.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = book.insertSheet(SHEET_NAME);
-    sheet.appendRow(HEADERS);
-    sheet.setFrozenRows(1);
-  }
-  return sheet;
+function feedbackResponse(result) {
+  return ContentService.createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
 }

@@ -21,4 +21,4 @@ AI enrichment remains disabled during beta. Missing or ambiguous fields stay fla
 
 ## Feedback
 
-The feedback form posts to a Google Apps Script endpoint. Deployment instructions are in [docs/feedback.md](docs/feedback.md).
+The feedback form uses Google Apps Script's MailApp to email `info@praxisartcenter.com`. See [docs/feedback.md](docs/feedback.md) for deployment details.

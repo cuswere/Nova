@@ -27,15 +27,19 @@
         </header>
 
         <div class="field feedback">
-            <form class="feedback-form" novalidate>
+            <form class="feedback-form" action="https://script.google.com/macros/s/AKfycbzlRGwFvvOxhwLVMfcbah_PhqAkTENbD6A2MEzTpojI7HdRhT4HRa4FPnbIcHa9adY/exec" method="post" novalidate>
+                <div hidden>
+                    <label for="feedback-confirm-existence">Leave this field blank</label>
+                    <input type="text" id="feedback-confirm-existence" name="confirm-existence" autocomplete="off" tabindex="-1">
+                </div>
                 <div class="form-row name">
                     <label for="name">Name (optional)</label>
-                    <input class="form-input" type="text" id="name" name="name" />
+                    <input class="form-input" type="text" id="name" name="name" maxlength="200" />
                 </div>
 
                 <div class="form-row">
                     <label for="suggestion">Message</label>
-                    <textarea class="form-textarea" id="suggestion" name="suggestion" required rows="6" placeholder=""></textarea>
+                    <textarea class="form-textarea" id="suggestion" name="feedback" required maxlength="5000" rows="6" placeholder=""></textarea>
                 </div>
 
                 <div class="form-row form-actions">
@@ -45,6 +49,6 @@
             </form>
         </div>
     </div>
-    <script type="module" src="scripts/feedback.js?v=c89cf192"></script>
+    <script type="module" src="scripts/feedback.js?v=43e01fb9"></script>
 </body>
 </html>
