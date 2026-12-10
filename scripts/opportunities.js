@@ -1,4 +1,4 @@
-import { initSharedPage } from './shared.js?v=c1e0f9a4';
+import { initSharedPage } from './shared.js?v=8c5031fb';
 
 // Matches the mobile breakpoint the stylesheet switches on (max-width: 700px);
 // a full 50-card page is a lot of scrolling once cards stack to one column.
@@ -97,7 +97,7 @@ async function loadOpportunities() {
     container.replaceChildren(statusMessage('Loading…', 'is-pending'));
 
     try {
-        const response = await fetch('data/opportunities.json?v=3ab0fb11');
+        const response = await fetch('data/opportunities.json?v=7b956c34');
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         state.opportunities = await response.json();
         await settleStatus(shownAt);
