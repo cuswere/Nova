@@ -1,4 +1,4 @@
-import { initSharedPage } from './shared.js?v=8c5031fb';
+import { initSharedPage } from './shared.js?v=c1e0f9a4';
 
 // Matches the mobile breakpoint the stylesheet switches on (max-width: 700px);
 // a full 50-card page is a lot of scrolling once cards stack to one column.
@@ -97,7 +97,7 @@ async function loadOpportunities() {
     container.replaceChildren(statusMessage('Loading…', 'is-pending'));
 
     try {
-        const response = await fetch('data/opportunities.json?v=7b956c34');
+        const response = await fetch('data/opportunities.json?v=3ab0fb11');
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         state.opportunities = await response.json();
         await settleStatus(shownAt);
@@ -527,33 +527,59 @@ function setupPagination() {
 const CONNECTOR_X = 75;
 const CONNECTOR_CLEARANCE = 12;
 
-function titleBottomEdges(lines, linkRect) {
-    let lowerLine = lines.at(-1);
-    if (!lowerLine) return [];
+function titleOutlineFrames(lines, rectStyles) {
+    const frames = rectStyles.map((style) => {
+        const frame = element('span', 'link-line-outline');
+        Object.assign(frame.style, style);
+        return frame;
+    });
+    const lastIndex = lines.length - 1;
+    if (lastIndex < 0) return frames;
 
+    const extras = [];
     const offset = 'var(--title-outline-offset)';
     const outset = 'var(--title-outline-outset)';
-    const bottom = element('span', 'link-bottom-edge');
-    bottom.style.left = `calc(${lowerLine.left - linkRect.left}px - ${outset})`;
-    bottom.style.top = `calc(${lowerLine.bottom - linkRect.top}px + ${offset})`;
-    bottom.style.width = `calc(${lowerLine.right - lowerLine.left}px + 2 * ${outset})`;
+    let lowerIndex = lastIndex;
+    frames[lowerIndex].classList.add('has-bottom-edge');
 
-    const edges = [bottom];
-    // The lower lines cover any upper edge that does not extend farther right.
-    // Each exposed edge turns down into the next visible stroke.
-    for (let index = lines.length - 2; index >= 0; index -= 1) {
+    // Trace the exposed bottom/right silhouette upward using the same line boxes
+    // that draw the full hover outline, so idle and hover strokes never shift.
+    for (let index = lastIndex - 1; index >= 0; index -= 1) {
         const line = lines[index];
+        const lowerLine = lines[lowerIndex];
         if (line.right <= lowerLine.right) continue;
 
-        const step = element('span', 'link-bottom-edge is-step');
-        step.style.left = `calc(${lowerLine.right - linkRect.left}px + ${offset})`;
-        step.style.top = `calc(${line.bottom - linkRect.top}px + ${offset})`;
-        step.style.width = `calc(${line.right - lowerLine.right}px + var(--stroke))`;
-        step.style.height = `calc(${lowerLine.bottom - line.bottom}px + var(--stroke))`;
-        edges.push(step);
-        lowerLine = line;
+        if (lowerIndex === index + 1) {
+            frames[index].classList.add('has-bottom-edge');
+            frames[index].style.setProperty('--idle-clip-left', `max(0px, calc(${lowerLine.right - line.left}px + ${offset}))`);
+            frames[lowerIndex].classList.add('has-right-edge');
+            frames[lowerIndex].style.setProperty('--idle-clip-top', `max(0px, calc(${line.bottom - lowerLine.top}px + ${offset} + ${outset}))`);
+        } else {
+            // An indented middle line sits between line and lowerLine; follow the
+            // actual right contour across each intermediate line so hover adds edges
+            // without moving or hiding any idle stroke.
+            const indent = lines[index + 1];
+            frames[index].classList.add('has-bottom-edge');
+            frames[index].style.setProperty('--idle-clip-left', `max(0px, calc(${indent.right - line.left}px + ${offset}))`);
+            frames[index + 1].classList.add('has-right-edge');
+            frames[index + 1].style.setProperty('--idle-clip-top', `max(0px, calc(${line.bottom - indent.top}px + ${offset} + ${outset}))`);
+            for (let mid = index + 2; mid <= lowerIndex; mid += 1) {
+                const prev = lines[mid - 1];
+                const curr = lines[mid];
+                frames[mid].classList.add('has-right-edge');
+                if (curr.right > prev.right) {
+                    const topStep = element('span', 'link-line-outline has-top-edge');
+                    Object.assign(topStep.style, rectStyles[mid]);
+                    topStep.style.setProperty('--idle-clip-left', `max(0px, calc(${prev.right - curr.left}px + ${offset}))`);
+                    extras.push(topStep);
+                } else {
+                    frames[mid].style.setProperty('--idle-clip-top', `max(0px, calc(${prev.bottom - curr.top}px + ${offset} + ${outset}))`);
+                }
+            }
+        }
+        lowerIndex = index;
     }
-    return edges;
+    return [...frames, ...extras];
 }
 
 function drawTitleBackground(link) {
@@ -577,16 +603,20 @@ function drawTitleBackground(link) {
         }
     }
     const outset = 'var(--title-outline-outset)';
+    const rectStyles = lines.map((line) => ({
+        left: `calc(${line.left - linkRect.left}px - ${outset})`,
+        top: `calc(${line.top - linkRect.top}px - ${outset})`,
+        width: `calc(${line.right - line.left}px + 2 * ${outset})`,
+        height: `calc(${line.bottom - line.top}px + 2 * ${outset})`
+    }));
 
-    const backgrounds = lines.map((line) => {
+    const outlines = titleOutlineFrames(lines, rectStyles);
+    const backgrounds = rectStyles.map((style) => {
         const background = element('span', 'link-line-background');
-        background.style.left = `calc(${line.left - linkRect.left}px - ${outset})`;
-        background.style.top = `calc(${line.top - linkRect.top}px - ${outset})`;
-        background.style.width = `calc(${line.right - line.left}px + 2 * ${outset})`;
-        background.style.height = `calc(${line.bottom - line.top}px + 2 * ${outset})`;
+        Object.assign(background.style, style);
         return background;
     });
-    layer.replaceChildren(...backgrounds, ...titleBottomEdges(lines, linkRect));
+    layer.replaceChildren(...outlines, ...backgrounds);
     link.classList.toggle('line-background-ready', Boolean(lines.length));
 
     const title = link.closest('.opportunity-title');

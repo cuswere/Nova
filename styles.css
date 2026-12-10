@@ -738,14 +738,30 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 .opportunity-card a {font-size: 18px;font-weight: 600;position: relative;isolation: isolate;z-index: 1;display: inline-block;min-width: 0;max-width: 100%;padding: 8px;background: var(--white);color: var(--blue-bright);text-decoration: none;vertical-align: top;}
 .link-text { display: inline; text-decoration-thickness: var(--stroke); text-underline-offset: 2px; }
 .link-line-backgrounds { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-/* The card's own white: invisible as a fill, but it still hides the connector behind the words. */
-.link-line-background {position: absolute;display: block;background: var(--white);pointer-events: auto;}
-.link-bottom-edge {
+/* Drawn behind .link-line-background using the exact same line boxes so idle
+   bottom/step strokes and the full hover outline share one geometry and never
+   nudge across DPR rounding. */
+.link-line-outline {
     position: absolute;
+    display: block;
+    border: var(--stroke) solid transparent;
     pointer-events: none;
-    border-top: var(--stroke) solid var(--title-bottom-color, var(--blue-bright));
+    clip-path: inset(var(--idle-clip-top, 0px) 0 0 var(--idle-clip-left, 0px));
 }
-.link-bottom-edge.is-step { border-left: var(--stroke) solid var(--title-bottom-color, var(--blue-bright)); }
+.link-line-outline.has-bottom-edge { border-bottom-color: var(--blue-bright); }
+.link-line-outline.has-right-edge { border-right-color: var(--blue-bright); }
+.link-line-outline.has-top-edge { border-top-color: var(--blue-bright); }
+/* The card's own white: hides the connector and interior outline strokes behind
+   the words. Transparent border + padding-box clip snaps to the exact inner
+   box of .link-line-outline without painting over its outer stroke. */
+.link-line-background {
+    position: absolute;
+    display: block;
+    border: var(--stroke) solid transparent;
+    background-color: var(--white);
+    background-clip: padding-box;
+    pointer-events: auto;
+}
 .opportunity-card a.line-background-ready {background: transparent;pointer-events: none;}
 .opportunity-card a.line-background-ready .link-text { pointer-events: auto; }
 .opportunity-card a .link-text svg { fill: none; stroke: currentColor; }
@@ -755,16 +771,19 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
 .opportunity-card a:not(.line-background-ready) .link-text, .opportunity-card .link-text {outline: 0px solid var(--blue);outline-offset: 7px;}
 /* .is-touched is the deliberate-tap half of hover: same look, but driven by a
    real press on this element rather than by a synthetic cursor left behind. */
-.opportunity-card a.is-touched .link-text { text-decoration-line: underline; outline: var(--stroke) solid var(--blue-bright); outline-offset: var(--title-outline-offset); }
+.opportunity-card a.is-touched .link-text { text-decoration-line: underline; }
+.opportunity-card a.is-touched:not(.line-background-ready) .link-text { outline: var(--stroke) solid var(--blue-bright); outline-offset: var(--title-outline-offset); }
 .opportunity-card a.is-touched:not(.line-background-ready) { color: var(--blue-bright); background: var(--field); }
-.opportunity-card a.is-touched.line-background-ready { --title-bottom-color: transparent; color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
-.opportunity-card a.is-touched.line-background-ready .link-line-background { background: var(--field); }
+.opportunity-card a.is-touched.line-background-ready { color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
+.opportunity-card a.is-touched.line-background-ready .link-line-outline { border-color: var(--blue-bright); clip-path: none; }
+.opportunity-card a.is-touched.line-background-ready .link-line-background { background-color: var(--field); }
 @media (hover: hover) {
-    .opportunity-card a:not(.line-background-ready):hover .link-text,
-    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-text { text-decoration-line: underline; outline: var(--stroke) solid var(--blue-bright); outline-offset: var(--title-outline-offset); }
+    .opportunity-card a:not(.line-background-ready):hover .link-text { text-decoration-line: underline; outline: var(--stroke) solid var(--blue-bright); outline-offset: var(--title-outline-offset); }
     .opportunity-card a:not(.line-background-ready):hover { color: var(--blue-bright); background: var(--field); }
-    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) { --title-bottom-color: transparent; color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
-    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-line-background {background: var(--white);}
+    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-text { text-decoration-line: underline; }
+    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) { color: var(--blue-bright); text-decoration-color: var(--blue-bright); }
+    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-line-outline { border-color: var(--blue-bright); clip-path: none; }
+    .opportunity-card a.line-background-ready:has(.link-text:hover, .link-line-background:hover) .link-line-background { background-color: var(--white); }
 }
 
 .top-right-grid { outline: 1px solid var(--blue-bright); padding: 8px; min-width: 0; max-width: 100%; }
@@ -1232,7 +1251,6 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
             box-shadow var(--article-link-motion),
             text-decoration-color var(--article-link-motion);
     }
-    .article .article-listing a:first-of-type { --article-link-motion: var(--stepped-motion); }
 }
 @media (hover: hover) {
     .article a:hover :is(strong, .link-tail) { color: inherit; }
@@ -1248,8 +1266,8 @@ span.option-btn {display: flex;background: transparent;box-shadow: var(--stroke)
         color: var(--white);
     }
     .article .article-listing a:first-of-type:hover:not(:focus-visible) {
-        outline-color: transparent;
-        box-shadow: 0 0 0 var(--title-outline-offset) transparent;
+        outline-color: var(--green);
+        box-shadow: 0 0 0 var(--title-outline-offset) var(--green);
     }
 }
 .article a.is-touched { text-decoration-thickness: var(--stroke); }
