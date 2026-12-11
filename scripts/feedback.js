@@ -1,4 +1,4 @@
-import { initSharedPage } from './shared.js?v=c1e0f9a4';
+import { initSharedPage } from './shared.js?v=8c5031fb';
 
 const PENDING_MS = 800;
 const THANKS_COUNT = 3;
